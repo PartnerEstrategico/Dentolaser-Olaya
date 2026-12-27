@@ -1,0 +1,2184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard – DENTOLASER Galerías</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --primary:#0c41ab;--primary2:#0a2089;--teal:#2e63cd;
+  --green:#1a9e60;--red:#c0392b;--amber:#d4820a;--purple:#6a3db8;
+  --bg:#f2f4f9;--surface:#ffffff;--surface2:#eef1f8;
+  --text:#1a1a2e;--text2:#5a6270;--border:#d4d9e8;
+  --radius:8px;--radius-lg:12px;
+}
+html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:14px;}
+.wrap{width:100%;min-height:100vh;display:flex;flex-direction:column;}
+.hdr{background:linear-gradient(135deg,#071560 0%,#0a2089 50%,#0c41ab 100%);color:#fff;padding:13px 28px;border-bottom:3px solid #1d3eb8;display:flex;align-items:center;justify-content:space-between;}
+.hdr-logo{width:40px;height:40px;background:rgba(255,255,255,0.13);border:2px solid rgba(255,255,255,0.3);border-radius:9px;display:flex;align-items:center;justify-content:center;margin-right:13px;font-weight:900;font-size:12px;color:#fff;flex-shrink:0;}
+.hdr-left{display:flex;align-items:center;}
+.hdr-name{font-size:16px;font-weight:800;color:#fff;letter-spacing:.3px;}
+.hdr-sub{font-size:11px;color:rgba(255,255,255,0.58);margin-top:2px;}
+.hdr-right{font-size:11px;color:rgba(255,255,255,0.58);text-align:right;border-left:1px solid rgba(255,255,255,0.18);padding-left:16px;}
+.hdr-right strong{color:#fff;display:block;font-size:13px;font-weight:700;}
+.tabs{background:#091878;display:flex;padding:0 28px;border-bottom:1px solid rgba(255,255,255,0.07);}
+.tab{padding:11px 18px;font-size:13px;color:rgba(255,255,255,0.42);cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;transition:all .15s;}
+.tab.active{color:#fff;font-weight:700;border-bottom-color:#4d7aef;}
+.tab:hover:not(.active){color:rgba(255,255,255,0.78);}
+.filterbar{background:var(--surface);border-bottom:1px solid var(--border);padding:9px 28px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.filterbar label{font-size:12px;color:var(--text2);font-weight:600;}
+.fsel{font-size:12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:5px 28px 5px 10px;color:var(--text);cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;}
+.fsel:focus{outline:none;border-color:var(--primary);}
+.pill-b{background:var(--primary);color:#fff;border-radius:20px;padding:3px 13px;font-size:12px;font-weight:700;}
+.fdate-wrap{display:flex;align-items:center;gap:7px;}
+#fecha-wrap,#rango-wrap{display:none;}
+.page{display:none;padding:20px 28px;background:var(--bg);flex:1;}
+.page.active{display:block;}
+.lbl{font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.9px;color:var(--text2);margin-bottom:10px;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+@media(max-width:860px){.kpi-row{grid-template-columns:repeat(2,1fr);}}
+.kpi{background:var(--surface);border-radius:var(--radius);padding:14px 16px;border:1px solid var(--border);border-top:4px solid var(--border);}
+.kpi.b{border-top-color:var(--primary);}.kpi.g{border-top-color:var(--green);}
+.kpi.r{border-top-color:var(--red);}.kpi.y{border-top-color:var(--amber);}
+.kpi-l{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-bottom:4px;font-weight:600;}
+.kpi-n{font-size:30px;font-weight:900;line-height:1.1;}
+.kpi.b .kpi-n{color:var(--primary);}.kpi.g .kpi-n{color:var(--green);}
+.kpi.r .kpi-n{color:var(--red);}.kpi.y .kpi-n{color:var(--amber);}
+.kpi-s{font-size:11px;color:var(--text2);margin-top:5px;}
+.kpi-p{font-weight:700;}
+.kpi.b .kpi-p{color:var(--primary);}.kpi.g .kpi-p{color:var(--green);}
+.kpi.r .kpi-p{color:var(--red);}.kpi.y .kpi-p{color:var(--amber);}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;margin-bottom:14px;}
+.card.hl{border-left:4px solid var(--primary);}
+.card.hl-g{border-left:4px solid var(--green);}
+.card.hl-r{border-left:4px solid var(--red);}
+.card.hl-y{border-left:4px solid var(--amber);}
+.ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.ct{font-size:13px;font-weight:700;color:var(--text);}
+.csub{font-size:11px;color:var(--text2);}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;}
+@media(max-width:700px){.two,.three{grid-template-columns:1fr;}}
+.br{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.bl{font-size:12px;color:var(--text2);width:165px;flex-shrink:0;line-height:1.3;}
+.bt{flex:1;height:9px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.bf{height:100%;border-radius:4px;}
+.bv{font-size:11px;color:var(--text);width:95px;text-align:right;flex-shrink:0;}
+.hbar{display:flex;align-items:center;gap:8px;margin-bottom:7px;}
+.hbar-lbl{font-size:12px;color:var(--text);width:125px;flex-shrink:0;}
+.hbar-track{flex:1;height:9px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.hbar-fill{height:100%;border-radius:4px;}
+.hbar-val{font-size:11px;color:var(--text2);width:90px;text-align:right;flex-shrink:0;}
+.dg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;}
+.dv{font-size:22px;font-weight:900;}
+.dbw{height:48px;display:flex;align-items:flex-end;justify-content:center;margin:4px 0;}
+.db{width:36px;border-radius:3px 3px 0 0;}
+.dl{font-size:10px;color:var(--text2);}
+.dp{font-size:11px;font-weight:700;}
+.cancel-g{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px;}
+@media(max-width:700px){.cancel-g{grid-template-columns:repeat(3,1fr);}}
+.cp{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px;text-align:center;}
+.cp.hi{background:#fef2f2;border-color:#fca5a5;}
+.cp.tot{background:#ecfdf5;border-color:#6ee7b7;}
+.cp.zero{background:var(--surface2);border-color:var(--border);}
+.cp-n{font-size:24px;font-weight:900;color:var(--primary);}
+.cp.hi .cp-n{color:var(--red);}.cp.tot .cp-n{color:var(--green);}
+.cp.zero .cp-n{color:var(--text2);}
+.cp-l{font-size:10px;color:var(--text2);line-height:1.4;margin-top:3px;}
+/* COBERTURA */
+.cob-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;}
+.cob-box{padding:16px;border-radius:var(--radius-lg);border:1px solid var(--border);text-align:center;}
+.cob-box.p1{background:#eff6ff;border-color:#93c5fd;}
+.cob-box.p2{background:#fef9ec;border-color:#fcd34d;}
+.cob-box.p3{background:#ecfdf5;border-color:#6ee7b7;}
+.cob-n{font-size:36px;font-weight:900;line-height:1;}
+.cob-box.p1 .cob-n{color:var(--primary);}
+.cob-box.p2 .cob-n{color:var(--amber);}
+.cob-box.p3 .cob-n{color:var(--green);}
+.cob-l{font-size:11px;color:var(--text2);margin-top:5px;}
+.cob-sub{font-size:10px;color:var(--text2);margin-top:3px;}
+.tbl-wrap{overflow-x:auto;}
+.tbl{width:100%;font-size:12px;border-collapse:collapse;}
+.tbl th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:#fff;background:var(--primary);padding:9px 11px;text-align:left;}
+.tbl td{padding:8px 11px;border-bottom:1px solid var(--border);color:var(--text);}
+.tbl tr:hover td{background:var(--surface2);}
+.tbl tr.tot td{font-weight:700;background:var(--surface2);}
+.bdg{font-size:10px;padding:2px 9px;border-radius:10px;font-weight:700;}
+.b-g{background:#d1fae5;color:#065f46;}.b-r{background:#fee2e2;color:#991b1b;}
+.b-y{background:#fef3c7;color:#92400e;}.b-b{background:#dbeafe;color:#1e3a8a;}
+.b-gr{background:#f1f5f9;color:#475569;}
+.at{background:#ecfdf5;border:1px solid #6ee7b7;border-radius:var(--radius);padding:9px 13px;font-size:12px;color:#064e3b;margin-top:8px;line-height:1.6;}
+.aa{background:#fffbeb;border:1px solid #fcd34d;border-radius:var(--radius);padding:9px 13px;font-size:12px;color:#78350f;margin-top:8px;line-height:1.6;}
+.ar{background:#fef2f2;border:1px solid #fca5a5;border-radius:var(--radius);padding:9px 13px;font-size:12px;color:#7f1d1d;margin-top:8px;line-height:1.6;}
+.ai{background:#eff6ff;border:1px solid #93c5fd;border-radius:var(--radius);padding:9px 13px;font-size:12px;color:#1e3a8a;margin-top:8px;line-height:1.6;}
+.leg{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text);margin-bottom:8px;}
+.leg-dot{width:11px;height:11px;border-radius:3px;flex-shrink:0;border:1px solid rgba(0,0,0,.08);}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;}
+.stat-box{padding:12px;background:var(--surface2);border-radius:var(--radius);border:1px solid var(--border);}
+.stat-n{font-size:24px;font-weight:900;}
+.stat-l{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-top:3px;}
+
+/* CUMPLIMIENTO */
+.cum-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+@media(max-width:860px){.cum-kpi-row{grid-template-columns:repeat(2,1fr);}}
+.cum-kpi{border-radius:var(--radius);padding:14px 16px;border:2px solid;text-align:center;}
+.cum-kpi.ok{background:#d1fae5;border-color:#6ee7b7;}
+.cum-kpi.bad{background:#fee2e2;border-color:#fca5a5;}
+.cum-kpi.warn{background:#fef3c7;border-color:#fcd34d;}
+.cum-kpi.info{background:#eff6ff;border-color:#93c5fd;}
+.cum-kpi-n{font-size:32px;font-weight:900;line-height:1;}
+.cum-kpi.ok .cum-kpi-n{color:#065f46;}
+.cum-kpi.bad .cum-kpi-n{color:#991b1b;}
+.cum-kpi.warn .cum-kpi-n{color:#92400e;}
+.cum-kpi.info .cum-kpi-n{color:#1e3a8a;}
+.cum-kpi-l{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--text2);margin-top:5px;font-weight:600;}
+/* month cards */
+.cum-month-card{background:var(--surface);border:2px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.cmh{padding:10px 16px;display:flex;flex-direction:column;}
+.cmh-title{font-size:14px;font-weight:800;color:#fff;}
+.cmh-sub{font-size:10px;color:rgba(255,255,255,0.65);margin-top:2px;}
+.cmb{display:flex;align-items:center;gap:14px;padding:14px 16px;}
+.cm-ring-wrap{position:relative;flex-shrink:0;width:110px;height:110px;}
+.cm-ring-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;font-size:11px;font-weight:800;line-height:1.3;color:var(--text);}
+.cm-stats{flex:1;font-size:12px;}
+.cm-stat{display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);}
+.cm-stat:last-child{border-bottom:none;}
+.cm-stat-l{color:var(--text2);}
+.cm-stat-v{font-weight:700;}
+/* calendar */
+.cal-grid{display:grid;gap:10px;margin-bottom:14px;}
+.week-row{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;}
+.week-hdr{background:var(--primary2);color:#fff;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;}
+.week-hdr-lbl{font-weight:700;font-size:12px;}
+.week-badge{border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;}
+.wb-ok{background:#d1fae5;color:#065f46;}.wb-warn{background:#fef3c7;color:#92400e;}
+.wb-bad{background:#fee2e2;color:#991b1b;}.wb-pend{background:#e0f2fe;color:#075985;}
+.days-row{display:flex;gap:7px;padding:10px 16px;flex-wrap:wrap;}
+.day-chip{border-radius:7px;padding:7px 10px;font-size:11px;font-weight:700;text-align:center;min-width:82px;}
+.day-chip.ok{background:#d1fae5;color:#064e3b;border:1px solid #6ee7b7;}
+.day-chip.missing{background:#fee2e2;color:#7f1d1d;border:1px solid #fca5a5;}
+.day-chip.today{background:#fef9ec;color:#78350f;border:2px dashed #fcd34d;}
+.chip-icon{font-size:13px;display:block;margin-bottom:2px;}
+.chip-lbl{display:block;font-size:9px;font-weight:600;opacity:0.75;margin-top:1px;}
+/* dow */
+.dow-analysis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px;}
+.dow-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;text-align:center;}
+.dow-n{font-size:20px;font-weight:900;}
+.dow-l{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.4px;margin-top:3px;}
+.dow-rate{font-size:11px;font-weight:700;margin-top:4px;}
+.streak-bar{height:8px;border-radius:4px;background:var(--bg);overflow:hidden;margin-top:6px;}
+.streak-fill{height:100%;border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div class="hdr-left">
+    <div class="hdr-logo">DL</div>
+    <div>
+      <div class="hdr-name">DENTOLASER · Sede Galerías</div>
+      <div class="hdr-sub">Gestión de confirmación de citas · Campaña outbound</div>
+    </div>
+  </div>
+  <div class="hdr-right">
+    <strong id="hdr-meta">Cargando…</strong>
+    Sede Galerías · Múltiples doctores
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="st('resumen')">Resumen ejecutivo</div>
+  <div class="tab" onclick="st('tendencia')">Tendencia diaria</div>
+  <div class="tab" onclick="st('doctores')">Por doctor</div>
+  <div class="tab" onclick="st('cobertura')">Fuentes y cobertura</div>
+  <div class="tab" onclick="st('cumplimiento')">Cumplimiento de envío</div>
+</div>
+
+<div class="filterbar">
+  <label>Período:</label>
+  <select class="fsel" id="periodo-sel" onchange="onPeriodo()">
+    <option value="mayo">Mayo 2026 (12 días)</option>
+    <option value="junio">Junio 2026 (13 días)</option>
+    <option value="julio">Julio 2026 (16 días)</option>
+    <option value="agosto">Agosto 2026 (1 día)</option>
+              <option value="septiembre">Septiembre 2026 (20 días)</option>
+    <option value="octubre">Octubre 2026 (15 días)</option>
+    <option value="noviembre">Noviembre 2026 (14 días)</option>
+    <option value="diciembre">Diciembre 2026 (13 días)</option>
+    <option value="todos">Todos los períodos</option>
+    <option value="fecha" selected>Fecha específica</option>
+    <option value="rango">Rango personalizado</option>
+  </select>
+  <div id="fecha-wrap" class="fdate-wrap">
+    <label>Fecha:</label>
+    <select class="fsel" id="fecha-sel" onchange="applyFilter()">
+      <option value="504">4 may 2026</option><option value="505">5 may 2026</option>
+      <option value="506">6 may 2026</option><option value="508">8 may 2026</option>
+      <option value="512">12 may 2026</option><option value="513">13 may 2026</option>
+      <option value="515">15 may 2026</option><option value="519">19 may 2026</option>
+      <option value="520">20 may 2026</option><option value="522">22 may 2026</option>
+      <option value="527">27 may 2026</option><option value="528">28 may 2026</option>
+      <option value="602">2 jun 2026</option><option value="603">3 jun 2026</option>
+      <option value="604">4 jun 2026</option><option value="605">5 jun 2026</option>
+      <option value="610">10 jun 2026</option><option value="611">11 jun 2026</option>
+      <option value="617">17 jun 2026</option><option value="618">18 jun 2026</option>
+      <option value="619">19 jun 2026</option><option value="622">22 jun 2026</option>
+      <option value="626">26 jun 2026</option><option value="630">30 jun 2026</option>
+      <option value="701">1 jul 2026</option>
+      <option value="703">3 jul 2026</option>
+      <option value="706">6 jul 2026</option><option value="707">7 jul 2026</option>
+      <option value="708">8 jul 2026</option>
+      <option value="709">9 jul 2026</option><option value="710">10 jul 2026</option>
+      <option value="715">15 jul 2026</option><option value="716">16 jul 2026</option>
+      <option value="717">17 jul 2026</option>
+      <option value="723">23 jul 2026</option>
+      <option value="724">24 jul 2026</option><option value="727">27 jul 2026</option>
+      <option value="729">29 jul 2026</option><option value="730">30 jul 2026</option>
+      <option value="731">31 jul 2026</option><option value="803">3 ago 2026</option><option value="804">4 ago 2026</option><option value="805">5 ago 2026</option><option value="806">6 ago 2026</option><option value="810">10 ago 2026</option><option value="811">11 ago 2026</option><option value="812">12 ago 2026</option><option value="813">13 ago 2026</option><option value="814">14 ago 2026</option><option value="818">18 ago 2026</option><option value="819">19 ago 2026</option><option value="820">20 ago 2026</option><option value="821">21 ago 2026</option><option value="825">25 ago 2026</option><option value="826">26 ago 2026</option><option value="828">28 ago 2026</option><option value="831">31 ago 2026</option><option value="901">1 sep 2026</option><option value="902">2 sep 2026</option><option value="903">3 sep 2026</option><option value="904">4 sep 2026</option><option value="907">7 sep 2026</option><option value="908">8 sep 2026</option><option value="909">9 sep 2026</option><option value="911">11 sep 2026</option><option value="914">14 sep 2026</option><option value="915">15 sep 2026</option>
+<option value="916">16 sep 2026</option>
+<option value="917">17 sep 2026</option>
+<option value="918">18 sep 2026</option>
+<option value="922">22 sep 2026</option>
+<option value="923">23 sep 2026</option>
+<option value="924">24 sep 2026</option>
+<option value="925">25 sep 2026</option>
+<option value="928">28 sep 2026</option>
+<option value="929">29 sep 2026</option>
+<option value="930">30 sep 2026</option>
+<option value="1001">1 oct 2026</option>
+<option value="1006">6 oct 2026</option>
+<option value="1007">7 oct 2026</option>
+<option value="1014">14 oct 2026</option>
+<option value="1015">15 oct 2026</option>
+<option value="1016">16 oct 2026</option>
+<option value="1019">19 oct 2026</option>
+<option value="1020">20 oct 2026</option>
+<option value="1021">21 oct 2026</option>
+<option value="1022">22 oct 2026</option>
+<option value="1023">23 oct 2026</option>
+<option value="1026">26 oct 2026</option>
+<option value="1028">28 oct 2026</option>
+<option value="1029">29 oct 2026</option>
+<option value="1030">30 oct 2026</option>
+<option value="1104">4 nov 2026</option>
+<option value="1105">5 nov 2026</option>
+<option value="1106">6 nov 2026</option>
+<option value="1109">9 nov 2026</option>
+<option value="1111">11 nov 2026</option>
+<option value="1112">12 nov 2026</option>
+<option value="1113">13 nov 2026</option>
+<option value="1117">17 nov 2026</option>
+<option value="1118">18 nov 2026</option>
+<option value="1120">20 nov 2026</option>
+<option value="1123">23 nov 2026</option>
+<option value="1124">24 nov 2026</option>
+<option value="1125">25 nov 2026</option>
+<option value="1130">30 nov 2026</option>
+<option value="1201">1 dic 2026</option>
+<option value="1202">2 dic 2026</option>
+<option value="1203">3 dic 2026</option>
+<option value="1204">4 dic 2026</option>
+<option value="1207">7 dic 2026</option>
+<option value="1214">14 dic 2026</option>
+<option value="1215">15 dic 2026</option>
+<option value="1216">16 dic 2026</option>
+<option value="1217">17 dic 2026</option>
+<option value="1218">18 dic 2026</option>
+<option value="1221">21 dic 2026</option>
+<option value="1222">22 dic 2026</option>
+<option value="1223" selected>23 dic 2026</option>
+    </select>
+  </div>
+  <div id="rango-wrap" class="fdate-wrap">
+    <label>Desde:</label>
+    <select class="fsel" id="rango-desde" onchange="applyFilter()">
+      <option value="504">4 may 2026</option><option value="505">5 may 2026</option>
+      <option value="506">6 may 2026</option><option value="508">8 may 2026</option>
+      <option value="512">12 may 2026</option><option value="513">13 may 2026</option>
+      <option value="515">15 may 2026</option><option value="519">19 may 2026</option>
+      <option value="520">20 may 2026</option><option value="522">22 may 2026</option>
+      <option value="527">27 may 2026</option><option value="528">28 may 2026</option>
+      <option value="602">2 jun 2026</option><option value="603">3 jun 2026</option>
+      <option value="604">4 jun 2026</option><option value="605">5 jun 2026</option>
+      <option value="610">10 jun 2026</option><option value="611">11 jun 2026</option>
+      <option value="617">17 jun 2026</option><option value="618">18 jun 2026</option>
+      <option value="619">19 jun 2026</option><option value="622">22 jun 2026</option>
+      <option value="623">23 jun 2026</option><option value="626">26 jun 2026</option>
+      <option value="630">30 jun 2026</option><option value="701">1 jul 2026</option>
+      <option value="703">3 jul 2026</option>
+      <option value="706">6 jul 2026</option><option value="707">7 jul 2026</option>
+      <option value="708">8 jul 2026</option>
+      <option value="709">9 jul 2026</option><option value="710">10 jul 2026</option>
+      <option value="715">15 jul 2026</option><option value="716">16 jul 2026</option>
+      <option value="717">17 jul 2026</option>
+      <option value="723">23 jul 2026</option>
+      <option value="724">24 jul 2026</option><option value="727">27 jul 2026</option>
+      <option value="729">29 jul 2026</option><option value="730">30 jul 2026</option>
+      <option value="731">31 jul 2026</option><option value="803">3 ago 2026</option><option value="804">4 ago 2026</option><option value="805">5 ago 2026</option><option value="806">6 ago 2026</option><option value="810">10 ago 2026</option><option value="811">11 ago 2026</option><option value="812">12 ago 2026</option><option value="813">13 ago 2026</option><option value="814">14 ago 2026</option><option value="818">18 ago 2026</option><option value="819">19 ago 2026</option><option value="820">20 ago 2026</option><option value="821">21 ago 2026</option><option value="825">25 ago 2026</option><option value="826">26 ago 2026</option><option value="828">28 ago 2026</option><option value="831">31 ago 2026</option><option value="901">1 sep 2026</option><option value="902">2 sep 2026</option><option value="903">3 sep 2026</option><option value="904">4 sep 2026</option><option value="907">7 sep 2026</option><option value="908">8 sep 2026</option><option value="909">9 sep 2026</option><option value="911">11 sep 2026</option><option value="914">14 sep 2026</option><option value="915">15 sep 2026</option>
+<option value="916">16 sep 2026</option>
+<option value="917">17 sep 2026</option>
+<option value="918">18 sep 2026</option>
+<option value="922">22 sep 2026</option>
+<option value="923">23 sep 2026</option>
+<option value="924">24 sep 2026</option>
+<option value="925">25 sep 2026</option>
+<option value="928">28 sep 2026</option>
+<option value="929">29 sep 2026</option>
+<option value="930">30 sep 2026</option>
+<option value="1001">1 oct 2026</option>
+<option value="1006">6 oct 2026</option>
+<option value="1007">7 oct 2026</option>
+<option value="1014">14 oct 2026</option>
+<option value="1015">15 oct 2026</option>
+<option value="1016">16 oct 2026</option>
+<option value="1019">19 oct 2026</option>
+<option value="1020">20 oct 2026</option>
+<option value="1021">21 oct 2026</option>
+<option value="1022">22 oct 2026</option>
+<option value="1023">23 oct 2026</option>
+<option value="1026">26 oct 2026</option>
+<option value="1028">28 oct 2026</option>
+<option value="1029">29 oct 2026</option>
+<option value="1030">30 oct 2026</option>
+<option value="1104">4 nov 2026</option>
+<option value="1105">5 nov 2026</option>
+<option value="1106">6 nov 2026</option>
+<option value="1109">9 nov 2026</option>
+<option value="1111">11 nov 2026</option>
+<option value="1112">12 nov 2026</option>
+<option value="1113">13 nov 2026</option>
+<option value="1117">17 nov 2026</option>
+<option value="1118">18 nov 2026</option>
+<option value="1120">20 nov 2026</option>
+<option value="1123">23 nov 2026</option>
+<option value="1124">24 nov 2026</option>
+<option value="1125">25 nov 2026</option>
+<option value="1130">30 nov 2026</option>
+<option value="1201">1 dic 2026</option>
+<option value="1202">2 dic 2026</option>
+<option value="1203">3 dic 2026</option>
+<option value="1204">4 dic 2026</option>
+<option value="1207">7 dic 2026</option>
+<option value="1214">14 dic 2026</option>
+<option value="1215">15 dic 2026</option>
+<option value="1216">16 dic 2026</option>
+<option value="1217">17 dic 2026</option>
+<option value="1218">18 dic 2026</option>
+<option value="1221">21 dic 2026</option>
+<option value="1222">22 dic 2026</option>
+<option value="1223">23 dic 2026</option>
+    </select>
+    <label>Hasta:</label>
+    <select class="fsel" id="rango-hasta" onchange="applyFilter()">
+      <option value="504">4 may 2026</option><option value="505">5 may 2026</option>
+      <option value="506">6 may 2026</option><option value="508">8 may 2026</option>
+      <option value="512">12 may 2026</option><option value="513">13 may 2026</option>
+      <option value="515">15 may 2026</option><option value="519">19 may 2026</option>
+      <option value="520">20 may 2026</option><option value="522">22 may 2026</option>
+      <option value="527">27 may 2026</option><option value="528">28 may 2026</option>
+      <option value="602">2 jun 2026</option><option value="603">3 jun 2026</option>
+      <option value="604">4 jun 2026</option><option value="605">5 jun 2026</option>
+      <option value="610">10 jun 2026</option><option value="611">11 jun 2026</option>
+      <option value="617">17 jun 2026</option><option value="618">18 jun 2026</option>
+      <option value="619">19 jun 2026</option><option value="622">22 jun 2026</option>
+      <option value="623">23 jun 2026</option><option value="626">26 jun 2026</option>
+      <option value="630">30 jun 2026</option><option value="701">1 jul 2026</option>
+      <option value="703">3 jul 2026</option>
+      <option value="706">6 jul 2026</option><option value="707">7 jul 2026</option>
+      <option value="708">8 jul 2026</option>
+      <option value="709">9 jul 2026</option><option value="710">10 jul 2026</option>
+      <option value="715">15 jul 2026</option><option value="716">16 jul 2026</option>
+      <option value="717">17 jul 2026</option>
+      <option value="723">23 jul 2026</option>
+      <option value="724">24 jul 2026</option><option value="727">27 jul 2026</option>
+      <option value="729">29 jul 2026</option><option value="730">30 jul 2026</option>
+      <option value="731">31 jul 2026</option><option value="803">3 ago 2026</option><option value="804">4 ago 2026</option><option value="805">5 ago 2026</option><option value="806">6 ago 2026</option><option value="810">10 ago 2026</option><option value="811">11 ago 2026</option><option value="812">12 ago 2026</option><option value="813">13 ago 2026</option><option value="814">14 ago 2026</option><option value="818">18 ago 2026</option><option value="819">19 ago 2026</option><option value="820">20 ago 2026</option><option value="821">21 ago 2026</option><option value="825">25 ago 2026</option><option value="826">26 ago 2026</option><option value="828">28 ago 2026</option><option value="831">31 ago 2026</option><option value="901">1 sep 2026</option><option value="902">2 sep 2026</option><option value="903">3 sep 2026</option><option value="904">4 sep 2026</option><option value="907">7 sep 2026</option><option value="908">8 sep 2026</option><option value="909">9 sep 2026</option><option value="911">11 sep 2026</option><option value="914">14 sep 2026</option><option value="915">15 sep 2026</option>
+<option value="916">16 sep 2026</option>
+<option value="917">17 sep 2026</option>
+<option value="918">18 sep 2026</option>
+<option value="922">22 sep 2026</option>
+<option value="923">23 sep 2026</option>
+<option value="924">24 sep 2026</option>
+<option value="925">25 sep 2026</option>
+<option value="928">28 sep 2026</option>
+<option value="929">29 sep 2026</option>
+<option value="930">30 sep 2026</option>
+<option value="1001">1 oct 2026</option>
+<option value="1006">6 oct 2026</option>
+<option value="1007">7 oct 2026</option>
+<option value="1014">14 oct 2026</option>
+<option value="1015">15 oct 2026</option>
+<option value="1016">16 oct 2026</option>
+<option value="1019">19 oct 2026</option>
+<option value="1020">20 oct 2026</option>
+<option value="1021">21 oct 2026</option>
+<option value="1022">22 oct 2026</option>
+<option value="1023">23 oct 2026</option>
+<option value="1026">26 oct 2026</option>
+<option value="1028">28 oct 2026</option>
+<option value="1029">29 oct 2026</option>
+<option value="1030">30 oct 2026</option>
+<option value="1104">4 nov 2026</option>
+<option value="1105">5 nov 2026</option>
+<option value="1106">6 nov 2026</option>
+<option value="1109">9 nov 2026</option>
+<option value="1111">11 nov 2026</option>
+<option value="1112">12 nov 2026</option>
+<option value="1113">13 nov 2026</option>
+<option value="1117">17 nov 2026</option>
+<option value="1118">18 nov 2026</option>
+<option value="1120">20 nov 2026</option>
+<option value="1123">23 nov 2026</option>
+<option value="1124">24 nov 2026</option>
+<option value="1125">25 nov 2026</option>
+<option value="1130">30 nov 2026</option>
+<option value="1201">1 dic 2026</option>
+<option value="1202">2 dic 2026</option>
+<option value="1203">3 dic 2026</option>
+<option value="1204">4 dic 2026</option>
+<option value="1207">7 dic 2026</option>
+<option value="1214">14 dic 2026</option>
+<option value="1215">15 dic 2026</option>
+<option value="1216">16 dic 2026</option>
+<option value="1217">17 dic 2026</option>
+<option value="1218">18 dic 2026</option>
+<option value="1221">21 dic 2026</option>
+<option value="1222">22 dic 2026</option>
+<option value="1223" selected>23 dic 2026</option>
+    </select>
+  </div>
+  <span class="pill-b" id="pill-citas">—</span>
+</div>
+
+<!-- ══ RESUMEN ══ -->
+<div class="page active" id="p-resumen">
+  <p class="lbl" id="lbl-periodo">INDICADORES</p>
+  <div class="kpi-row">
+    <div class="kpi b"><div class="kpi-l">Total citas</div><div class="kpi-n" id="k-total">—</div><div class="kpi-s" id="k-total-s">—</div></div>
+    <div class="kpi g"><div class="kpi-l">Contactadas</div><div class="kpi-n" id="k-contact">—</div><div class="kpi-s"><span class="kpi-p" id="k-cr">—</span> contact ratio</div></div>
+    <div class="kpi g"><div class="kpi-l">Confirman asistencia</div><div class="kpi-n" id="k-will">—</div><div class="kpi-s"><span class="kpi-p" id="k-will-p">—</span> de encuestados</div></div>
+    <div class="kpi r"><div class="kpi-l">Cancelaciones</div><div class="kpi-n" id="k-wont">—</div><div class="kpi-s"><span class="kpi-p" id="k-wont-p">—</span> cupos liberados</div></div>
+  </div>
+  <div class="card hl-r">
+    <div class="ch"><span class="ct">Cupos liberados por actividad</span><span class="bdg b-r" id="cancel-badge">—</span></div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:12px;" id="cancel-desc"></p>
+    <div class="cancel-g" id="cancel-grid"></div>
+    <div id="cancel-alert"></div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <div class="ch"><span class="ct">Resultado encuesta</span></div>
+      <div style="display:flex;align-items:center;gap:20px;">
+        <div style="width:150px;height:150px;flex-shrink:0;"><canvas id="dc-encuesta"></canvas></div>
+        <div style="flex:1;" id="dc-legend"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Resultado de la llamada</span></div>
+      <div id="hbar-llamada"></div>
+      <div style="margin-top:16px;">
+        <p class="lbl">Duración de llamadas contestadas</p>
+        <div class="dg" id="dur-grid"></div>
+        <div id="dur-alert"></div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><span class="ct">Métricas de calidad</span><span class="csub" id="metricas-sub">—</span></div>
+    <div class="stat-row" id="metricas-grid"></div>
+  </div>
+</div>
+
+<!-- ══ TENDENCIA ══ -->
+<div class="page" id="p-tendencia">
+  <p class="lbl">TENDENCIA DIARIA</p>
+  <div class="card">
+    <div class="ch"><span class="ct">Citas totales vs. Contactadas por día</span></div>
+    <div style="height:230px;"><canvas id="chart-tend-bar"></canvas></div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <div class="ch"><span class="ct">Contact ratio diario (%)</span></div>
+      <div style="height:185px;"><canvas id="chart-cr-line"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Cancelaciones por día</span></div>
+      <div style="height:185px;"><canvas id="chart-cancel-bar"></canvas></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><span class="ct">Resumen por jornada</span></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Fecha</th><th>Total</th><th>Contactadas</th><th>Contact ratio</th><th>Confirman</th><th>Cancela</th><th>Survey ratio</th><th>Dur. &gt;30s</th></tr></thead>
+        <tbody id="tbl-tend"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ DOCTORES ══ -->
+<div class="page" id="p-doctores">
+  <p class="lbl" id="lbl-doc">POR DOCTOR</p>
+  <div class="card">
+    <div class="ch"><span class="ct">Citas por doctor · período seleccionado</span><span class="csub" id="doc-sub">—</span></div>
+    <div style="height:230px;"><canvas id="chart-doc-bar"></canvas></div>
+  </div>
+  <div class="two">
+    <div class="card">
+      <div class="ch"><span class="ct">Distribución porcentual</span></div>
+      <div style="display:flex;align-items:center;gap:20px;">
+        <div style="width:150px;height:150px;flex-shrink:0;"><canvas id="dc-doc"></canvas></div>
+        <div id="doc-legend" style="flex:1;"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="ch"><span class="ct">Actividades del período</span><span class="csub" id="act-sub">—</span></div>
+      <div id="act-bars"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="ch"><span class="ct">Detalle por doctor</span></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Doctor(a)</th><th>Citas</th><th>% del período</th></tr></thead>
+        <tbody id="tbl-doc"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ COBERTURA ══ -->
+<div class="page" id="p-cobertura">
+  <p class="lbl" id="lbl-cob">FUENTES Y COBERTURA TELEFÓNICA</p>
+  <div class="three" style="margin-bottom:14px;">
+    <div class="cob-box p3" style="text-align:center;padding:20px 24px;">
+      <div class="cob-n" id="cob-p0">—</div>
+      <div class="cob-l" style="font-size:13px;font-weight:700;margin-top:6px;">Con teléfono principal</div>
+      <div class="cob-sub" style="font-size:12px;margin-top:4px;">100% · todos los pacientes</div>
+      <div style="font-size:11px;color:#065f46;margin-top:8px;font-weight:600;">✅ Base de contacto garantizada</div>
+    </div>
+    <div class="cob-box p1" style="text-align:center;padding:20px 24px;border-color:#fca5a5;">
+      <div class="cob-n" id="cob-p1">—</div>
+      <div class="cob-l" style="font-size:13px;font-weight:700;margin-top:6px;">Sin número alterno</div>
+      <div class="cob-sub" id="cob-p1-pct" style="font-size:12px;margin-top:4px;">—</div>
+      <div style="font-size:11px;color:#991b1b;margin-top:8px;font-weight:600;">⚠ Sin segunda oportunidad de contacto</div>
+    </div>
+    <div class="cob-box p2" style="text-align:center;padding:20px 24px;">
+      <div class="cob-n" id="cob-p3">—</div>
+      <div class="cob-l" style="font-size:13px;font-weight:700;margin-top:6px;">Con 3er teléfono</div>
+      <div class="cob-sub" id="cob-p3-pct" style="font-size:12px;margin-top:4px;">—</div>
+      <div style="font-size:11px;color:#065f46;margin-top:8px;font-weight:600;" id="cob-p3-note">—</div>
+    </div>
+  </div>
+  <div id="cob-alert-main"></div>
+  <div class="card" style="margin-top:14px;">
+    <div class="ch"><span class="ct">Cobertura telefónica por tipo de registro</span></div>
+    <div id="hbar-cobertura"></div>
+    <div id="cob-alert-tip"></div>
+  </div>
+  <div class="card">
+    <div class="ch"><span class="ct">Cobertura por jornada</span></div>
+    <div class="tbl-wrap">
+      <table class="tbl">
+        <thead><tr><th>Fecha</th><th>Total pacientes</th><th>Sin alterno ⚠</th><th>Con 2do tel. ✅</th><th>Con 3er tel. ✅</th><th>% con alterno</th></tr></thead>
+        <tbody id="tbl-cob"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ CUMPLIMIENTO ══ -->
+<div class="page" id="p-cumplimiento">
+  <p class="lbl">CUMPLIMIENTO DE ENVÍO DE BASE · A HOY 23 DICIEMBRE 2026</p>
+
+  <!-- Comparativo por mes -->
+  <p class="lbl">COMPARATIVO POR MES</p>
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+    <div class="cum-month-card">
+      <div class="cmh" style="background:#0c41ab;">
+        <span class="cmh-title">Mayo 2026</span>
+        <span class="cmh-sub">Lun 4 may → Sáb 30 may</span>
+      </div>
+      <div class="cmb">
+        <div class="cm-ring-wrap"><canvas id="ring-mayo" width="110" height="110"></canvas><div class="cm-ring-center" id="ring-mayo-lbl"></div></div>
+        <div class="cm-stats" id="stats-mayo"></div>
+      </div>
+    </div>
+    <div class="cum-month-card">
+      <div class="cmh" style="background:#1a5c3a;">
+        <span class="cmh-title">Junio 2026</span>
+        <span class="cmh-sub">Lun 1 jun → Mar 30 jun</span>
+      </div>
+      <div class="cmb">
+        <div class="cm-ring-wrap"><canvas id="ring-junio" width="110" height="110"></canvas><div class="cm-ring-center" id="ring-junio-lbl"></div></div>
+        <div class="cm-stats" id="stats-junio"></div>
+      </div>
+    </div>
+    <div class="cum-month-card">
+      <div class="cmh" style="background:#6a3db8;">
+        <span class="cmh-title">Julio 2026</span>
+        <span class="cmh-sub">Mié 1 jul → Lun 3 ago</span>
+      </div>
+      <div class="cmb">
+        <div class="cm-ring-wrap"><canvas id="ring-julio" width="110" height="110"></canvas><div class="cm-ring-center" id="ring-julio-lbl"></div></div>
+        <div class="cm-stats" id="stats-julio"></div>
+      </div>
+    </div>
+    <div class="cum-month-card">
+      <div class="cmh" style="background:#0891b2;">
+        <span class="cmh-title">Agosto 2026</span>
+        <span class="cmh-sub">Lun 3 ago → hoy</span>
+      </div>
+      <div class="cmb">
+        <div class="cm-ring-wrap"><canvas id="ring-agosto" width="110" height="110"></canvas><div class="cm-ring-center" id="ring-agosto-lbl"></div></div>
+        <div class="cm-stats" id="stats-agosto"></div>
+      </div>
+    </div>
+    <div class="cum-month-card" style="border-color:#059669;">
+      <div class="cmh" style="background:#059669;">
+        <span class="cmh-title">Septiembre 2026</span>
+        <span class="cmh-sub">Lun 1 sep → Mié 30 sep</span>
+      </div>
+      <div class="cmb">
+        <div class="cm-ring-wrap"><canvas id="ring-sep" width="110" height="110"></canvas><div class="cm-ring-center" id="ring-sep-lbl"></div></div>
+        <div class="cm-stats" id="stats-sep"></div>
+      </div>
+    </div>
+    <div class="cum-month-card" style="border-color:#be185d;">
+      <div class="cmh" style="background:#9d174d;">
+        <span class="cmh-title">Octubre 2026</span>
+        <span class="cmh-sub">Jue 1 oct → Sáb 31 oct</span>
+      </div>
+      <div class="cmb">
+        <div class="cm-ring-wrap"><canvas id="ring-oct" width="110" height="110"></canvas><div class="cm-ring-center" id="ring-oct-lbl"></div></div>
+        <div class="cm-stats" id="stats-oct"></div>
+      </div>
+    </div>
+    <div class="cum-month-card" style="border-color:#0f766e;">
+      <div class="cmh" style="background:#0f766e;">
+        <span class="cmh-title">Noviembre 2026</span>
+        <span class="cmh-sub">Mar 3 nov → Lun 30 nov</span>
+      </div>
+      <div class="cmb">
+        <div class="cm-ring-wrap"><canvas id="ring-nov" width="110" height="110"></canvas><div class="cm-ring-center" id="ring-nov-lbl"></div></div>
+        <div class="cm-stats" id="stats-nov"></div>
+      </div>
+    </div>
+    <div class="cum-month-card" style="border-color:#0369a1;">
+      <div class="cmh" style="background:#0369a1;">
+        <span class="cmh-title">Diciembre 2026</span>
+        <span class="cmh-sub">Mar 1 dic → hoy</span>
+      </div>
+      <div class="cmb">
+        <div class="cm-ring-wrap"><canvas id="ring-dic" width="110" height="110"></canvas><div class="cm-ring-center" id="ring-dic-lbl"></div></div>
+        <div class="cm-stats" id="stats-dic"></div>
+      </div>
+    </div>
+    <div class="cum-month-card" style="border-color:#d4820a;">
+      <div class="cmh" style="background:#7a4800;">
+        <span class="cmh-title">Acumulado</span>
+        <span class="cmh-sub">4 may → 23 dic 2026</span>
+      </div>
+      <div class="cmb">
+        <div class="cm-ring-wrap"><canvas id="ring-total" width="110" height="110"></canvas><div class="cm-ring-center" id="ring-total-lbl"></div></div>
+        <div class="cm-stats" id="stats-total"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alerta gerencial -->
+  <div class="card hl-r">
+    <div class="ch"><span class="ct">⚠ Alerta gerencial</span><span class="bdg b-r">50 días sin envío</span></div>
+    <p style="font-size:12px;color:var(--text2);margin-bottom:10px;">
+      De <strong>181 días hábiles</strong> transcurridos (lun–sáb, excluyendo festivos Colombia), solo se recibió base en <strong>131</strong>.
+      El <strong>27.6%</strong> de los días laborables no se confirmaron citas.
+    </p>
+    <div class="ar">🔴 <strong>Patrón crítico:</strong> Los <strong>sábados</strong> tienen 0% de cumplimiento (0 de 20). <strong>Lunes y jueves</strong> presentan el mayor incumplimiento en días hábiles. La semana del 25–30 mayo fue la peor: solo 2 de 6 bases enviadas. Octubre cerró con <strong>11 de 26 días hábiles sin base</strong> (2, 3, 5, 8, 9, 10, 13, 17, 24, 27 y 31 de octubre). Noviembre cerró con <strong>9 de 23 días hábiles sin base</strong> (3, 7, 10, 14, 19, 21, 26, 27 y 28 de noviembre). En diciembre van sin base el <strong>5, 9, 10, 11, 12 y 19 de diciembre</strong>.</div>
+    <div class="aa" style="margin-top:8px;">💰 <strong>Impacto estimado:</strong> ~4.500 citas (50 días × 90 promedio) no recibieron llamada de confirmación automatizada. Con un contact ratio del 80%, aproximadamente <strong>3.600 pacientes</strong> no fueron contactados.</div>
+  </div>
+
+  <!-- Calendario semanal -->
+  <p class="lbl">CALENDARIO DE ENVÍOS DÍA A DÍA</p>
+  <div id="cal-grid"></div>
+
+  <!-- Por día de semana -->
+  <p class="lbl" style="margin-top:6px;">CUMPLIMIENTO POR DÍA DE SEMANA</p>
+  <div class="dow-analysis" id="dow-analysis"></div>
+
+  <!-- Gráfico semanal + impacto -->
+  <div class="two">
+    <div class="card">
+      <div class="ch"><span class="ct">Envíos por semana · apilado</span></div>
+      <div style="height:210px;"><canvas id="chart-cum-bar"></canvas></div>
+    </div>
+    <div class="card hl-y">
+      <div class="ch"><span class="ct">Impacto estimado en citas no confirmadas</span></div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:12px;">Promedio de <strong>~90 citas/día</strong> basado en los 16 informes recibidos.</p>
+      <div id="impacto-grid"></div>
+    </div>
+  </div>
+
+</div>
+
+</div>
+
+<script>
+Chart.register(ChartDataLabels);
+
+// ══ DATOS REALES POR JORNADA ══════════════════════════════════════
+const DATA = {
+  '504':{label:'4 may',total:74, answered:53,vm:9, na:10,busy:1,invalid:1,noring:0,will:38,wont:1, ignored:14,dur:[2,2,7,42], p1:74,p2:3, p3:0, only1:71,
+    doc:{smb:30,jdcp:0,dcce:0,jcpg:0,mb:0,rm:0,mra:0,other:44},
+    act:{'Valoración':21,'P. Enfilado':15,'P. Rodete':12,'Entrega Prótesis':10,'Imp. Preliminar':10,'Imp. Definitiva':3,'Control':3}},
+  '505':{label:'5 may',total:75, answered:63,vm:4, na:6, busy:1,invalid:0,noring:1,will:39,wont:3, ignored:21,dur:[3,3,12,45],p1:75,p2:34,p3:3, only1:41,
+    doc:{smb:29,jdcp:0,dcce:0,jcpg:0,mb:0,rm:25,mra:21,other:0},
+    act:{'Valoración':18,'P. Rodete':18,'Imp. Preliminar':16,'P. Enfilado':9,'Imp. Definitiva':7,'Entrega Prótesis':5,'Control':2}},
+  '506':{label:'6 may',total:50, answered:46,vm:2, na:2, busy:0,invalid:0,noring:0,will:31,wont:1, ignored:14,dur:[2,2,5,37], p1:50,p2:27,p3:2, only1:23,
+    doc:{smb:28,jdcp:0,dcce:16,jcpg:0,mb:0,rm:0,mra:6,other:0},
+    act:{'Valoración':12,'Imp. Preliminar':11,'Imp. Definitiva':8,'P. Rodete':7,'P. Enfilado':6,'Entrega Prótesis':5,'Control':1}},
+  '508':{label:'8 may',total:81, answered:68,vm:4, na:9, busy:0,invalid:0,noring:0,will:39,wont:3, ignored:26,dur:[6,3,3,56], p1:81,p2:32,p3:0, only1:49,
+    doc:{smb:32,jdcp:25,dcce:16,jcpg:0,mb:8,rm:0,mra:0,other:0},
+    act:{'Valoración':23,'Entrega Prótesis':13,'P. Enfilado':13,'Imp. Preliminar':11,'P. Rodete':11,'Imp. Definitiva':7,'Control':3}},
+  '512':{label:'12 may',total:109,answered:85,vm:8, na:13,busy:1,invalid:2,noring:0,will:53,wont:4, ignored:28,dur:[5,3,13,64],p1:109,p2:44,p3:4, only1:65,
+    doc:{smb:29,jdcp:0,dcce:0,jcpg:23,mb:0,rm:26,mra:31,other:0},
+    act:{'Valoración':25,'P. Rodete':22,'P. Enfilado':21,'Imp. Definitiva':14,'Imp. Preliminar':13,'Entrega Prótesis':11,'Control':3}},
+  '513':{label:'13 may',total:80, answered:62,vm:4, na:13,busy:0,invalid:1,noring:0,will:36,wont:0, ignored:26,dur:[3,2,1,56], p1:80,p2:31,p3:0, only1:49,
+    doc:{smb:29,jdcp:13,dcce:0,jcpg:0,mb:0,rm:24,mra:0,other:14},
+    act:{'Valoración':20,'Imp. Preliminar':17,'Entrega Prótesis':12,'P. Enfilado':10,'P. Rodete':9,'Imp. Definitiva':6,'Control':6}},
+  '515':{label:'15 may',total:79, answered:62,vm:10,na:6, busy:0,invalid:1,noring:0,will:44,wont:2, ignored:16,dur:[5,2,5,50], p1:79,p2:29,p3:1, only1:50,
+    doc:{smb:28,jdcp:26,dcce:16,jcpg:0,mb:9,rm:0,mra:0,other:0},
+    act:{'Entrega Prótesis':18,'Valoración':15,'Imp. Preliminar':15,'P. Enfilado':14,'P. Rodete':10,'Imp. Definitiva':5,'Control':2}},
+  '519':{label:'19 may',total:114,answered:94,vm:9, na:11,busy:0,invalid:0,noring:0,will:60,wont:0, ignored:34,dur:[10,0,12,72],p1:114,p2:58,p3:0, only1:56,
+    doc:{smb:34,jdcp:0,dcce:0,jcpg:17,mb:0,rm:29,mra:20,other:14},
+    act:{'Valoración':34,'Imp. Preliminar':16,'P. Rodete':16,'Imp. Definitiva':14,'P. Enfilado':13,'Entrega Prótesis':12,'Control':9}},
+  '520':{label:'20 may',total:61, answered:51,vm:4, na:6, busy:0,invalid:0,noring:0,will:34,wont:1, ignored:16,dur:[4,2,5,40], p1:61,p2:36,p3:8, only1:25,
+    doc:{smb:13,jdcp:13,dcce:0,jcpg:0,mb:0,rm:0,mra:23,other:12},
+    act:{'P. Rodete':13,'Valoración':12,'Imp. Definitiva':11,'P. Enfilado':9,'Entrega Prótesis':6,'Control':5,'Imp. Preliminar':5}},
+  '522':{label:'22 may',total:76, answered:56,vm:8, na:8, busy:2,invalid:1,noring:1,will:30,wont:2, ignored:24,dur:[4,4,6,42], p1:76,p2:29,p3:1, only1:47,
+    doc:{smb:34,jdcp:0,dcce:12,jcpg:19,mb:11,rm:0,mra:0,other:0},
+    act:{'Valoración':18,'Entrega Prótesis':16,'Imp. Preliminar':15,'P. Rodete':11,'P. Enfilado':11,'Imp. Definitiva':3,'Control':2}},
+  '527':{label:'27 may',total:82, answered:67,vm:6, na:5, busy:0,invalid:0,noring:4,will:39,wont:3, ignored:25,dur:[6,1,3,57], p1:82,p2:28,p3:0, only1:54,
+    doc:{smb:28,jdcp:0,dcce:0,jcpg:0,mb:0,rm:31,mra:0,other:23},
+    act:{'Imp. Preliminar':24,'Valoración':16,'P. Enfilado':13,'Entrega Prótesis':11,'P. Rodete':9,'Imp. Definitiva':5,'Control':4}},
+  '528':{label:'28 may',total:56, answered:45,vm:4, na:6, busy:0,invalid:1,noring:0,will:26,wont:0, ignored:19,dur:[4,0,5,36], p1:56,p2:24,p3:1, only1:32,
+    doc:{smb:0,jdcp:0,dcce:0,jcpg:25,mb:0,rm:31,mra:0,other:0},
+    act:{'Valoración':17,'Imp. Preliminar':17,'P. Rodete':7,'P. Enfilado':6,'Imp. Definitiva':3,'Entrega Prótesis':3,'Control':3}},
+  '602':{label:'2 jun', total:114,answered:87,vm:16,na:10,busy:1,invalid:0,noring:0,will:67,wont:4, ignored:16,dur:[2,3,4,78], p1:114,p2:38,p3:7, only1:76,
+    doc:{smb:14,jdcp:0,dcce:0,jcpg:23,mb:0,rm:32,mra:29,other:16},
+    act:{'Imp. Preliminar':26,'Valoración':25,'P. Enfilado':19,'P. Rodete':16,'Imp. Definitiva':15,'Entrega Prótesis':8,'Control':5}},
+  '603':{label:'3 jun', total:129,answered:101,vm:13,na:14,busy:1,invalid:0,noring:0,will:70,wont:3, ignored:28,dur:[5,3,7,86], p1:129,p2:56,p3:8, only1:73,
+    doc:{smb:27,jdcp:17,dcce:16,jcpg:0,mb:0,rm:27,mra:19,other:23},
+    act:{'Valoración':30,'P. Enfilado':25,'Entrega Prótesis':21,'P. Rodete':18,'Imp. Preliminar':17,'Imp. Definitiva':14,'Control':4}},
+  '604':{label:'4 jun', total:155,answered:130,vm:8, na:14,busy:2,invalid:1,noring:0,will:89,wont:5, ignored:36,dur:[10,5,5,110],p1:155,p2:58,p3:3, only1:97,
+    doc:{smb:41,jdcp:0,dcce:0,jcpg:29,mb:25,rm:28,mra:0,other:32},
+    act:{'Imp. Preliminar':33,'Valoración':33,'Entrega Prótesis':25,'P. Rodete':19,'P. Enfilado':19,'Imp. Definitiva':19,'Control':7}},
+  '605':{label:'5 jun', total:97, answered:76,vm:3, na:18,busy:0,invalid:0,noring:0,will:53,wont:0, ignored:23,dur:[2,1,4,69], p1:97,p2:30,p3:4, only1:67,
+    doc:{smb:32,jdcp:24,dcce:18,jcpg:12,mb:11,rm:0,mra:0,other:0},
+    act:{'Entrega Prótesis':22,'Imp. Preliminar':18,'Valoración':18,'P. Enfilado':17,'P. Rodete':15,'Imp. Definitiva':4,'Control':3}},
+  '610':{label:'10 jun',total:78, answered:68,vm:5, na:4, busy:0,invalid:1,noring:0,will:40,wont:2, ignored:26,dur:[5,4,3,56], p1:78,p2:28,p3:3, only1:50,
+    doc:{smb:0,jdcp:14,dcce:0,jcpg:0,mb:0,rm:26,mra:16,other:22},
+    act:{'P. Rodete':16,'P. Enfilado':16,'Valoración':14,'Imp. Preliminar':14,'Imp. Definitiva':8,'Entrega Prótesis':7,'Control':3}},
+  '611':{label:'11 jun',total:107,answered:85,vm:7, na:12,busy:0,invalid:3,noring:0,will:62,wont:2, ignored:21,dur:[6,1,15,63], p1:107,p2:42,p3:5, only1:65,
+    doc:{smb:14,jdcp:0,dcce:0,jcpg:25,mb:26,rm:30,mra:0,other:12},
+    act:{'Imp. Preliminar':27,'P. Rodete':21,'Valoración':19,'Entrega Prótesis':12,'P. Enfilado':10,'Imp. Definitiva':9,'Control':9}},
+  '617':{label:'17 jun',total:98, answered:79,vm:9, na:10,busy:0,invalid:0,noring:0,will:46,wont:3, ignored:30,dur:[7,3,4,65], p1:98,p2:30,p3:3, only1:68,
+    doc:{smb:30,jdcp:8,dcce:0,jcpg:0,mb:0,rm:22,mra:12,other:26},
+    act:{'P. Rodete':23,'P. Enfilado':17,'Valoración':16,'Entrega Prótesis':16,'Imp. Preliminar':13,'Imp. Definitiva':7,'Control':6}},
+  '618':{label:'18 jun',total:115,answered:97,vm:8, na:9, busy:1,invalid:0,noring:0,will:62,wont:4, ignored:31,dur:[3,3,8,83], p1:115,p2:48,p3:11,only1:67,
+    doc:{smb:32,jdcp:0,dcce:0,jcpg:26,mb:22,rm:27,mra:0,other:8},
+    act:{'P. Rodete':27,'Imp. Preliminar':24,'Valoración':20,'P. Enfilado':14,'Imp. Definitiva':12,'Entrega Prótesis':10,'Control':8}},
+  '619':{label:'19 jun',total:122,answered:101,vm:13,na:7, busy:0,invalid:1,noring:0,will:71,wont:3, ignored:27,dur:[4,5,7,85], p1:122,p2:42,p3:3, only1:80,
+    doc:{smb:38,jdcp:24,dcce:12,jcpg:24,mb:10,rm:0,mra:0,other:14},
+    act:{'Entrega Prótesis':27,'P. Enfilado':24,'Valoración':23,'P. Rodete':16,'Imp. Preliminar':13,'Control':12,'Imp. Definitiva':7}},
+  '622':{label:'22 jun',total:106,answered:83, vm:9, na:13,busy:0,invalid:1,noring:0,will:56,wont:2, ignored:25,dur:[5,2,48,28], p1:106,p2:41,p3:7, only1:65,
+    doc:{smb:37,jdcp:0,dcce:0,jcpg:0,mb:0,rm:0,mra:26,other:43},
+    act:{'Entrega Prótesis':27,'Imp. Preliminar':22,'P. Enfilado':15,'Valoración':14,'Control':11,'P. Rodete':10,'Imp. Definitiva':7}},
+  '623':{label:'23 jun',total:112,answered:91, vm:9, na:12,busy:0,invalid:0,noring:0,will:66,wont:2, ignored:23,dur:[3,3,63,22], p1:112,p2:39,p3:8, only1:73,
+    doc:{smb:26,jdcp:0,dcce:0,jcpg:27,mb:0,rm:27,mra:15,other:17},
+    act:{'P. Enfilado':21,'P. Rodete':21,'Valoración':19,'Imp. Preliminar':15,'Imp. Definitiva':14,'Entrega Prótesis':14,'Control':7}},
+  '626':{label:'26 jun',total:58, answered:45, vm:8, na:4, busy:0,invalid:0,noring:1,will:31,wont:1, ignored:13,dur:[3,5,26,11], p1:58,p2:23,p3:3, only1:35,
+    doc:{smb:0,jdcp:0,dcce:15,jcpg:23,mb:11,rm:0,mra:0,other:9},
+    act:{'P. Enfilado':15,'Entrega Prótesis':12,'P. Rodete':10,'Imp. Definitiva':10,'Imp. Preliminar':5,'Valoración':4,'Control':2}},
+  '630':{label:'30 jun',total:90, answered:73, vm:6, na:10,busy:0,invalid:1,noring:0,will:57,wont:2, ignored:14,dur:[3,2,42,26], p1:90,p2:32,p3:4, only1:58,
+    doc:{smb:0,jdcp:0,dcce:0,jcpg:25,mb:0,rm:27,mra:26,other:12},
+    act:{'P. Enfilado':19,'Valoración':16,'Imp. Definitiva':15,'Entrega Prótesis':14,'Imp. Preliminar':13,'P. Rodete':8,'Control':5}},
+  '701':{label:'1 jul', total:98, answered:89, vm:3, na:6, busy:0,invalid:0,noring:0,will:56,wont:4, ignored:29,dur:[5,8,61,15], p1:98,p2:34,p3:5, only1:64,
+    doc:{smb:0,jdcp:14,dcce:14,jcpg:0,mb:0,rm:27,mra:22,other:21},
+    act:{'P. Rodete':25,'Entrega Prótesis':19,'P. Enfilado':13,'Imp. Preliminar':13,'Control':12,'Imp. Definitiva':12,'Valoración':4}},
+  '703':{label:'3 jul', total:100,answered:85, vm:8, na:7, busy:0,invalid:0,noring:0,will:56,wont:4, ignored:25,dur:[7,2,55,21], p1:100,p2:26,p3:4, only1:74,
+    doc:{smb:30,jdcp:22,dcce:15,jcpg:24,mb:9,rm:0,mra:0,other:0},
+    act:{'P. Rodete':27,'Entrega Prótesis':23,'Imp. Preliminar':15,'Valoración':10,'Control':9,'P. Enfilado':9,'Imp. Definitiva':7}},
+  '706':{label:'6 jul', total:82, answered:65, vm:9, na:7, busy:0,invalid:1,noring:0,will:54,wont:0, ignored:11,dur:[2,2,50,11], p1:82, p2:26,p3:3, only1:56,
+    doc:{smb:11,jdcp:0,dcce:0,jcpg:0,mb:0,rm:0,mra:34,other:37},
+    act:{'Entrega Prótesis':20,'P. Rodete':14,'Control':14,'Imp. Preliminar':12,'P. Enfilado':10,'Valoración':5,'Imp. Definitiva':5}},
+  '707':{label:'7 jul', total:90, answered:74, vm:3, na:12,busy:0,invalid:0,noring:1,will:47,wont:4, ignored:23,dur:[2,7,52,13], p1:90, p2:31,p3:3, only1:59,
+    doc:{smb:11,jdcp:0,dcce:0,jcpg:28,mb:0,rm:26,mra:25,other:0},
+    act:{'P. Rodete':21,'Imp. Preliminar':18,'P. Enfilado':14,'Entrega Prótesis':13,'Valoración':10,'Imp. Definitiva':8,'Control':6}},
+  '708':{label:'8 jul', total:125,answered:99, vm:5, na:20,busy:0,invalid:0,noring:1,will:59,wont:3, ignored:37,dur:[5,6,69,19], p1:125,p2:42,p3:5, only1:83,
+    doc:{smb:25,jdcp:11,dcce:15,jcpg:0,mb:0,rm:27,mra:24,other:23},
+    act:{'P. Rodete':29,'Entrega Prótesis':26,'P. Enfilado':24,'Imp. Preliminar':16,'Valoración':15,'Imp. Definitiva':11,'Control':4}},
+  '709':{label:'9 jul', total:110,answered:91, vm:6, na:10,busy:2,invalid:1,noring:0,will:57,wont:4, ignored:30,dur:[6,3,55,27], p1:110,p2:45,p3:3, only1:65,
+    doc:{smb:37,jdcp:0,dcce:0,jcpg:26,mb:21,rm:26,mra:0,other:0},
+    act:{'Imp. Preliminar':28,'P. Rodete':23,'Entrega Prótesis':21,'Valoración':16,'Imp. Definitiva':9,'P. Enfilado':9,'Control':4}},
+  '710':{label:'10 jul',total:75, answered:60, vm:5, na:9, busy:1,invalid:0,noring:0,will:38,wont:2, ignored:20,dur:[5,4,38,13], p1:75, p2:29,p3:6, only1:46,
+    doc:{smb:36,jdcp:0,dcce:11,jcpg:28,mb:0,rm:0,mra:0,other:0},
+    act:{'P. Enfilado':16,'Imp. Definitiva':14,'P. Rodete':13,'Entrega Prótesis':13,'Valoración':8,'Imp. Preliminar':8,'Control':3}},
+  '715':{label:'15 jul',total:103,answered:84, vm:5, na:11,busy:1,invalid:2,noring:0,will:56,wont:3, ignored:25,dur:[6,4,54,20], p1:103,p2:47,p3:5, only1:56,
+    doc:{smb:29,jdcp:11,dcce:0,jcpg:0,mb:0,rm:26,mra:12,other:25},
+    act:{'Entrega Prótesis':27,'Imp. Preliminar':21,'P. Enfilado':18,'P. Rodete':17,'Valoración':9,'Imp. Definitiva':6,'Control':5}},
+  '716':{label:'16 jul',total:130,answered:104,vm:11,na:12,busy:0,invalid:3,noring:0,will:64,wont:3, ignored:37,dur:[7,4,68,25], p1:130,p2:48,p3:2, only1:82,
+    doc:{smb:44,jdcp:0,dcce:0,jcpg:23,mb:23,rm:26,mra:0,other:14},
+    act:{'Imp. Preliminar':34,'P. Rodete':25,'Valoración':18,'P. Enfilado':16,'Entrega Prótesis':16,'Imp. Definitiva':15,'Control':6}},
+  '717':{label:'17 jul',total:44, answered:39, vm:2, na:3, busy:0,invalid:0,noring:0,will:23,wont:3, ignored:13,dur:[1,3,26,9],  p1:44, p2:18,p3:2, only1:26,
+    doc:{smb:0,jdcp:24,dcce:0,jcpg:20,mb:0,rm:0,mra:0,other:0},
+    act:{'Entrega Prótesis':18,'P. Enfilado':8,'P. Rodete':7,'Imp. Preliminar':5,'Imp. Definitiva':4,'Valoración':2,'Control':0}},
+  '723':{label:'23 jul',total:87, answered:70, vm:8, na:8, busy:0,invalid:1,noring:0,will:40,wont:1, ignored:29,dur:[8,3,48,11], p1:87, p2:22,p3:3, only1:65,
+    doc:{smb:11,jdcp:0,dcce:0,jcpg:22,mb:19,rm:25,mra:0,other:10},
+    act:{'P. Rodete':23,'P. Enfilado':14,'Entrega Prótesis':14,'Control':12,'Valoración':8,'Imp. Definitiva':8,'Imp. Preliminar':8}},
+  '724':{label:'24 jul',total:61, answered:53, vm:5, na:3, busy:0,invalid:0,noring:0,will:37,wont:2, ignored:14,dur:[2,1,39,11], p1:61, p2:25,p3:2, only1:36,
+    doc:{smb:0,jdcp:22,dcce:14,jcpg:25,mb:0,rm:0,mra:0,other:0},
+    act:{'P. Enfilado':18,'Entrega Prótesis':16,'P. Rodete':11,'Imp. Definitiva':7,'Control':4,'Imp. Preliminar':3,'Valoración':2}},
+  '727':{label:'27 jul',total:101,answered:86, vm:5, na:8, busy:0,invalid:2,noring:0,will:60,wont:3, ignored:23,dur:[2,6,50,28], p1:101,p2:36,p3:5, only1:65,
+    doc:{smb:25,jdcp:15,dcce:0,jcpg:0,mb:0,rm:0,mra:26,other:35},
+    act:{'P. Enfilado':23,'Entrega Prótesis':21,'P. Rodete':20,'Control':14,'Imp. Definitiva':9,'Imp. Preliminar':8,'Valoración':6}},
+  '729':{label:'29 jul',total:65, answered:54, vm:5, na:5, busy:0,invalid:1,noring:0,will:42,wont:1, ignored:11,dur:[2,3,36,13], p1:65, p2:24,p3:6, only1:41,
+    doc:{smb:26,jdcp:0,dcce:0,jcpg:0,mb:0,rm:17,mra:0,other:22},
+    act:{'Entrega Prótesis':16,'P. Rodete':16,'P. Enfilado':8,'Control':8,'Imp. Definitiva':7,'Imp. Preliminar':7,'Valoración':3}},
+  '730':{label:'30 jul',total:112,answered:86, vm:13,na:10,busy:1,invalid:2,noring:0,will:63,wont:4, ignored:19,dur:[2,0,57,27], p1:112,p2:37,p3:6, only1:75,
+    doc:{smb:35,jdcp:0,dcce:0,jcpg:23,mb:22,rm:22,mra:0,other:10},
+    act:{'P. Rodete':34,'Imp. Preliminar':22,'P. Enfilado':22,'Control':11,'Valoración':9,'Entrega Prótesis':7,'Imp. Definitiva':7}},
+  '731':{label:'31 jul',total:70, answered:52, vm:6, na:11,busy:0,invalid:1,noring:0,will:38,wont:0, ignored:14,dur:[2,1,33,16], p1:70, p2:26,p3:2, only1:44,
+    doc:{smb:27,jdcp:22,dcce:0,jcpg:21,mb:0,rm:0,mra:0,other:0},
+    act:{'P. Rodete':20,'Entrega Prótesis':17,'Imp. Definitiva':13,'P. Enfilado':10,'Valoración':5,'Imp. Preliminar':4,'Control':1}},
+  '803':{label:'3 ago', total:61, answered:47, vm:4, na:10,busy:0,invalid:0,noring:0,will:30,wont:2, ignored:15,dur:[3,5,23,16], p1:61, p2:29,p3:8, only1:32,
+    doc:{smb:29,jdcp:13,dcce:0,jcpg:0,mb:0,rm:0,mra:0,other:19},
+    act:{'P. Rodete':20,'P. Enfilado':13,'Control':11,'Valoración':6,'Entrega Prótesis':5,'Imp. Definitiva':4,'Imp. Preliminar':2}},
+  '804':{
+    label:'4 ago',total:62,answered:55,vm:3,na:4,busy:0,invalid:0,noring:0,
+    will:35,wont:3,ignored:17,
+    dur:[2,4,38,11],
+    p1:62,p2:24,p3:9,only1:38,
+    doc:{smb:26,jdcp:0,dcce:0,jcpg:0,mb:0,rm:27,mra:0,other:9},
+    act:{'Entrega Prótesis':15,'Imp. Preliminar':3,'P. Enfilado':15,'P. Rodete':15,'Valoración':3,'Imp. Definitiva':6,'Control':5}
+  },
+  '805':{
+    label:'5 ago',total:64,answered:51,vm:9,na:4,busy:0,invalid:0,noring:0,
+    will:34,wont:1,ignored:16,
+    dur:[4,2,38,7],
+    p1:64,p2:25,p3:5,only1:39,
+    doc:{smb:27,jdcp:0,dcce:0,jcpg:0,mb:0,rm:26,mra:0,other:11},
+    act:{'P. Enfilado':20,'P. Rodete':15,'Entrega Prótesis':12,'Imp. Definitiva':9,'Control':6,'Imp. Preliminar':2}
+  },
+  '806':{
+    label:'6 ago',total:94,answered:77,vm:8,na:9,busy:0,invalid:0,noring:0,
+    will:49,wont:3,ignored:25,
+    dur:[2,6,54,15],
+    p1:94,p2:46,p3:3,only1:48,
+    doc:{smb:16,jdcp:0,dcce:0,jcpg:23,mb:22,rm:25,mra:0,other:8},
+    act:{'P. Rodete':27,'Control':16,'Imp. Definitiva':16,'P. Enfilado':14,'Entrega Prótesis':12,'Valoración':6,'Imp. Preliminar':3}
+  },
+  '810':{
+    label:'10 ago',total:92,answered:68,vm:10,na:12,busy:0,invalid:2,noring:0,
+    will:45,wont:3,ignored:20,
+    dur:[1,3,45,19],
+    p1:92,p2:27,p3:3,only1:65,
+    doc:{smb:23,jdcp:10,dcce:0,jcpg:0,mb:0,rm:0,mra:22,other:37},
+    act:{'Control':21,'Entrega Prótesis':19,'P. Enfilado':18,'P. Rodete':15,'Imp. Preliminar':9,'Imp. Definitiva':6,'Valoración':4}
+  },
+  '811':{
+    label:'11 ago',total:101,answered:85,vm:6,na:7,busy:0,invalid:2,noring:1,
+    will:47,wont:7,ignored:31,
+    dur:[4,8,44,29],
+    p1:101,p2:41,p3:7,only1:60,
+    doc:{smb:23,jdcp:0,dcce:0,jcpg:22,mb:0,rm:18,mra:25,other:13},
+    act:{'P. Enfilado':22,'Entrega Prótesis':20,'P. Rodete':17,'Imp. Definitiva':14,'Valoración':13,'Control':12,'Imp. Preliminar':3}
+  },
+  '812':{
+    label:'12 ago',total:72,answered:53,vm:6,na:13,busy:0,invalid:0,noring:0,
+    will:27,wont:3,ignored:23,
+    dur:[1,3,41,8],
+    p1:72,p2:26,p3:5,only1:46,
+    doc:{smb:25,jdcp:0,dcce:0,jcpg:0,mb:0,rm:0,mra:20,other:27},
+    act:{'P. Enfilado':20,'Entrega Prótesis':18,'P. Rodete':15,'Imp. Definitiva':10,'Imp. Preliminar':4,'Control':4,'Valoración':1}
+  },
+  '813':{
+    label:'13 ago',total:81,answered:66,vm:5,na:8,busy:0,invalid:2,noring:0,
+    will:50,wont:1,ignored:15,
+    dur:[2,5,41,18],
+    p1:81,p2:27,p3:2,only1:54,
+    doc:{smb:33,jdcp:0,dcce:0,jcpg:15,mb:23,rm:0,mra:0,other:10},
+    act:{'P. Enfilado':24,'P. Rodete':22,'Imp. Definitiva':14,'Control':8,'Entrega Prótesis':7,'Valoración':6}
+  },
+  '814':{
+    label:'14 ago',total:62,answered:50,vm:6,na:4,busy:1,invalid:1,noring:0,
+    will:26,wont:3,ignored:21,
+    dur:[4,3,27,16],
+    p1:62,p2:22,p3:4,only1:40,
+    doc:{smb:0,jdcp:19,dcce:0,jcpg:21,mb:0,rm:22,mra:0,other:0},
+    act:{'Entrega Prótesis':27,'P. Enfilado':15,'P. Rodete':12,'Control':5,'Valoración':1,'Imp. Definitiva':1,'Imp. Preliminar':1}
+  },
+  '818':{
+    label:'18 ago',total:94,answered:76,vm:5,na:11,busy:1,invalid:1,noring:0,
+    will:51,wont:4,ignored:21,
+    dur:[6,4,46,20],
+    p1:94,p2:31,p3:0,only1:63,
+    doc:{smb:28,jdcp:0,dcce:0,jcpg:23,mb:0,rm:24,mra:19,other:0},
+    act:{'Imp. Definitiva':17,'P. Rodete':17,'Entrega Prótesis':17,'Valoración':16,'P. Enfilado':15,'Control':10,'Imp. Preliminar':2}
+  },
+  '819':{
+    label:'19 ago',total:78,answered:63,vm:5,na:6,busy:1,invalid:3,noring:0,
+    will:49,wont:1,ignored:13,
+    dur:[3,5,33,22],
+    p1:78,p2:36,p3:2,only1:42,
+    doc:{smb:27,jdcp:0,dcce:0,jcpg:0,mb:0,rm:21,mra:6,other:24},
+    act:{'Entrega Prótesis':20,'P. Rodete':18,'Valoración':10,'P. Enfilado':9,'Imp. Definitiva':8,'Control':7,'Imp. Preliminar':6}
+  },
+  '820':{
+    label:'20 ago',total:74,answered:55,vm:10,na:9,busy:0,invalid:0,noring:0,
+    will:43,wont:0,ignored:12,
+    dur:[5,1,37,12],
+    p1:74,p2:30,p3:2,only1:44,
+    doc:{smb:14,jdcp:0,dcce:0,jcpg:27,mb:0,rm:25,mra:0,other:8},
+    act:{'Entrega Prótesis':16,'P. Rodete':14,'P. Enfilado':14,'Control':10,'Imp. Definitiva':8,'Imp. Preliminar':7,'Valoración':5}
+  },
+  '821':{
+    label:'21 ago',total:95,answered:78,vm:8,na:8,busy:1,invalid:0,noring:0,
+    will:59,wont:0,ignored:19,
+    dur:[2,5,54,17],
+    p1:95,p2:36,p3:7,only1:59,
+    doc:{smb:27,jdcp:24,dcce:0,jcpg:22,mb:0,rm:22,mra:0,other:0},
+    act:{'P. Rodete':21,'Imp. Definitiva':21,'P. Enfilado':18,'Entrega Prótesis':18,'Control':7,'Valoración':7,'Imp. Preliminar':3}
+  },
+  '825':{
+    label:'25 ago',total:60,answered:44,vm:7,na:6,busy:0,invalid:3,noring:0,
+    will:29,wont:7,ignored:8,
+    dur:[1,0,28,15],
+    p1:60,p2:19,p3:5,only1:41,
+    doc:{smb:26,jdcp:0,dcce:0,jcpg:0,mb:0,rm:23,mra:0,other:11},
+    act:{'Control':14,'P. Enfilado':10,'Entrega Prótesis':8,'Imp. Definitiva':8,'Valoración':7,'Imp. Preliminar':7,'P. Rodete':6}
+  },
+  '826':{
+    label:'26 ago',total:70,answered:53,vm:6,na:11,busy:0,invalid:0,noring:0,
+    will:32,wont:1,ignored:20,
+    dur:[2,0,41,10],
+    p1:70,p2:32,p3:4,only1:38,
+    doc:{smb:26,jdcp:0,dcce:0,jcpg:0,mb:0,rm:25,mra:0,other:19},
+    act:{'P. Rodete':19,'P. Enfilado':14,'Entrega Prótesis':10,'Control':10,'Imp. Definitiva':6,'Imp. Preliminar':6,'Valoración':5}
+  },
+  '828':{
+    label:'28 ago',total:97,answered:78,vm:8,na:7,busy:2,invalid:1,noring:1,
+    will:58,wont:4,ignored:16,
+    dur:[3,5,46,24],
+    p1:97,p2:39,p3:4,only1:58,
+    doc:{smb:29,jdcp:22,dcce:0,jcpg:20,mb:0,rm:0,mra:26,other:0},
+    act:{'Entrega Prótesis':25,'P. Rodete':19,'P. Enfilado':14,'Imp. Preliminar':13,'Valoración':11,'Control':9,'Imp. Definitiva':6}
+  },
+  '831':{
+    label:'31 ago',total:130,answered:98,vm:12,na:15,busy:2,invalid:3,noring:0,
+    will:59,wont:6,ignored:33,
+    dur:[5,7,58,28],
+    p1:130,p2:54,p3:10,only1:76,
+    doc:{smb:34,jdcp:16,dcce:0,jcpg:0,mb:0,rm:0,mra:32,other:48},
+    act:{'P. Enfilado':34,'Control':23,'Entrega Prótesis':23,'P. Rodete':20,'Imp. Preliminar':15,'Valoración':8,'Imp. Definitiva':7}
+  },
+  '901':{
+    label:'1 sep',total:56,answered:45,vm:6,na:4,busy:0,invalid:1,noring:0,
+    will:33,wont:1,ignored:11,
+    dur:[1,1,35,8],
+    p1:56,p2:20,p3:1,only1:36,
+    doc:{smb:27,jdcp:0,dcce:0,jcpg:0,mb:0,rm:20,mra:0,other:9},
+    act:{'P. Enfilado':16,'Valoración':8,'Imp. Preliminar':8,'Control':7,'P. Rodete':7,'Entrega Prótesis':6,'Imp. Definitiva':4}
+  },
+  '902':{
+    label:'2 sep',total:90,answered:70,vm:12,na:7,busy:0,invalid:1,noring:0,
+    will:45,wont:6,ignored:19,
+    dur:[2,2,48,18],
+    p1:90,p2:35,p3:3,only1:55,
+    doc:{smb:30,jdcp:0,dcce:0,jcpg:0,mb:0,rm:22,mra:0,other:38},
+    act:{'P. Enfilado':21,'Entrega Prótesis':19,'P. Rodete':13,'Imp. Preliminar':10,'Control':9,'Valoración':9,'Imp. Definitiva':9}
+  },
+  '903':{
+    label:'3 sep',total:71,answered:57,vm:7,na:7,busy:0,invalid:0,noring:0,
+    will:40,wont:4,ignored:13,
+    dur:[5,2,42,8],
+    p1:71,p2:31,p3:0,only1:40,
+    doc:{smb:25,jdcp:0,dcce:0,jcpg:23,mb:0,rm:23,mra:0,other:0},
+    act:{'P. Rodete':15,'Entrega Prótesis':12,'Control':12,'P. Enfilado':10,'Valoración':8,'Imp. Definitiva':7,'Imp. Preliminar':7}
+  },
+  '904':{
+    label:'4 sep',total:89,answered:63,vm:8,na:16,busy:0,invalid:2,noring:0,
+    will:34,wont:4,ignored:25,
+    dur:[2,3,41,17],
+    p1:89,p2:89,p3:30,only1:0,
+    doc:{smb:25,jdcp:20,dcce:0,jcpg:24,mb:0,rm:20,mra:0,other:0},
+    act:{'Entrega Prótesis':34,'P. Enfilado':14,'P. Rodete':13,'Valoración':13,'Imp. Preliminar':7,'Imp. Definitiva':4,'Control':4}
+  },
+  '907':{
+    label:'7 sep',total:136,answered:109,vm:14,na:11,busy:2,invalid:0,noring:0,
+    will:65,wont:10,ignored:34,
+    dur:[10,4,62,33],
+    p1:136,p2:55,p3:9,only1:81,
+    doc:{smb:39,jdcp:12,dcce:0,jcpg:0,mb:0,rm:0,mra:36,other:49},
+    act:{'Entrega Prótesis':34,'P. Enfilado':21,'P. Rodete':21,'Imp. Preliminar':16,'Valoración':15,'Control':15,'Imp. Definitiva':14}
+  },
+  '908':{
+    label:'8 sep',total:77,answered:64,vm:7,na:6,busy:0,invalid:0,noring:0,
+    will:49,wont:1,ignored:14,
+    dur:[2,2,49,11],
+    p1:77,p2:30,p3:2,only1:47,
+    doc:{smb:42,jdcp:0,dcce:0,jcpg:0,mb:0,rm:21,mra:0,other:14},
+    act:{'Control':13,'P. Enfilado':12,'P. Rodete':12,'Valoración':12,'Imp. Preliminar':12,'Entrega Prótesis':10,'Imp. Definitiva':6}
+  },
+  '909':{
+    label:'9 sep',total:69,answered:57,vm:2,na:7,busy:0,invalid:2,noring:1,
+    will:30,wont:6,ignored:21,
+    dur:[4,5,40,8],
+    p1:69,p2:20,p3:7,only1:49,
+    doc:{smb:0,jdcp:0,dcce:0,jcpg:0,mb:0,rm:18,mra:24,other:27},
+    act:{'Entrega Prótesis':17,'P. Rodete':15,'Control':11,'P. Enfilado':10,'Imp. Definitiva':6,'Valoración':5,'Imp. Preliminar':5}
+  },
+  '911':{
+    label:'11 sep',total:82,answered:59,vm:12,na:9,busy:1,invalid:0,noring:1,
+    will:46,wont:1,ignored:12,
+    dur:[1,0,41,17],
+    p1:82,p2:30,p3:4,only1:52,
+    doc:{smb:27,jdcp:23,dcce:0,jcpg:18,mb:0,rm:14,mra:0,other:0},
+    act:{'Entrega Prótesis':27,'Control':14,'P. Enfilado':13,'P. Rodete':8,'Imp. Definitiva':7,'Imp. Preliminar':7,'Valoración':6}
+  },
+  '914':{
+    label:'14 sep',total:53,answered:46,vm:2,na:5,busy:0,invalid:0,noring:0,
+    will:31,wont:2,ignored:13,
+    dur:[4,0,29,13],
+    p1:53,p2:22,p3:1,only1:31,
+    doc:{smb:0,jdcp:15,dcce:0,jcpg:0,mb:0,rm:0,mra:19,other:19},
+    act:{'Entrega Prótesis':13,'P. Enfilado':13,'Imp. Preliminar':7,'Imp. Definitiva':6,'Valoración':6,'P. Rodete':4,'Control':4}
+  },
+  '915':{
+    label:'15 sep',total:60,answered:48,vm:5,na:5,busy:2,invalid:0,noring:0,
+    will:37,wont:3,ignored:8,
+    dur:[1,2,33,12],
+    p1:60,p2:25,p3:1,only1:35,
+    doc:{smb:38,jdcp:0,dcce:0,jcpg:0,mb:0,rm:22,mra:0,other:0},
+    act:{'Control':18,'Entrega Prótesis':11,'P. Enfilado':9,'P. Rodete':8,'Imp. Preliminar':6,'Valoración':6,'Imp. Definitiva':2}
+  },
+  '916':{
+    label:'16 sep',total:52,answered:41,vm:5,na:6,busy:0,invalid:0,noring:0,
+    will:30,wont:2,ignored:9,
+    dur:[3,2,28,8],
+    p1:52,p2:20,p3:2,only1:32,
+    doc:{smb:27,jdcp:0,dcce:0,jcpg:0,mb:0,rm:14,mra:0,other:0},
+    act:{'Control':12,'P. Enfilado':10,'Entrega Prótesis':9,'P. Rodete':8,'Imp. Definitiva':6,'Valoración':5,'Imp. Preliminar':2}
+  },
+  '917':{
+    label:'17 sep',total:80,answered:62,vm:8,na:10,busy:0,invalid:0,noring:0,
+    will:47,wont:3,ignored:12,
+    dur:[4,3,43,12],
+    p1:80,p2:31,p3:3,only1:49,
+    doc:{smb:30,jdcp:22,dcce:0,jcpg:0,mb:0,rm:0,mra:0,other:28},
+    act:{'Entrega Prótesis':20,'P. Rodete':16,'P. Enfilado':14,'Control':12,'Valoración':9,'Imp. Definitiva':6,'Imp. Preliminar':3}
+  },
+  '918':{
+    label:'18 sep',total:74,answered:59,vm:7,na:7,busy:1,invalid:0,noring:0,
+    will:42,wont:3,ignored:14,
+    dur:[2,4,40,13],
+    p1:74,p2:29,p3:1,only1:45,
+    doc:{smb:0,jdcp:0,dcce:0,jcpg:25,mb:0,rm:25,mra:24,other:0},
+    act:{'P. Rodete':18,'P. Enfilado':15,'Entrega Prótesis':14,'Control':11,'Valoración':8,'Imp. Definitiva':5,'Imp. Preliminar':3}
+  },
+  '922':{
+    label:'22 sep',total:68,answered:53,vm:6,na:8,busy:0,invalid:1,noring:0,
+    will:38,wont:2,ignored:13,
+    dur:[4,3,38,8],
+    p1:68,p2:26,p3:3,only1:42,
+    doc:{smb:25,jdcp:0,dcce:0,jcpg:0,mb:0,rm:0,mra:20,other:23},
+    act:{'P. Enfilado':16,'Entrega Prótesis':14,'P. Rodete':13,'Control':10,'Valoración':8,'Imp. Definitiva':4,'Imp. Preliminar':3}
+  },
+  '923':{
+    label:'23 sep',total:69,answered:55,vm:6,na:7,busy:1,invalid:0,noring:0,
+    will:42,wont:3,ignored:10,
+    dur:[3,3,37,12],
+    p1:69,p2:27,p3:2,only1:42,
+    doc:{smb:26,jdcp:0,dcce:0,jcpg:19,mb:0,rm:24,mra:0,other:0},
+    act:{'P. Rodete':18,'Control':13,'Entrega Prótesis':12,'P. Enfilado':10,'Valoración':8,'Imp. Definitiva':5,'Imp. Preliminar':3}
+  },
+  '924':{
+    label:'24 sep',total:83,answered:67,vm:8,na:7,busy:1,invalid:0,noring:0,
+    will:49,wont:4,ignored:14,
+    dur:[4,3,46,14],
+    p1:83,p2:32,p3:4,only1:51,
+    doc:{smb:35,jdcp:0,dcce:0,jcpg:22,mb:0,rm:0,mra:26,other:0},
+    act:{'Entrega Prótesis':22,'P. Rodete':19,'P. Enfilado':15,'Control':12,'Valoración':8,'Imp. Definitiva':5,'Imp. Preliminar':2}
+  },
+  '925':{
+    label:'25 sep',total:76,answered:60,vm:8,na:7,busy:0,invalid:1,noring:0,
+    will:44,wont:2,ignored:14,
+    dur:[3,2,41,14],
+    p1:76,p2:30,p3:3,only1:46,
+    doc:{smb:28,jdcp:0,dcce:0,jcpg:0,mb:0,rm:22,mra:0,other:26},
+    act:{'P. Rodete':18,'Entrega Prótesis':16,'P. Enfilado':14,'Control':11,'Valoración':8,'Imp. Definitiva':6,'Imp. Preliminar':3}
+  },
+  '928':{
+    label:'28 sep',total:109,answered:83,vm:11,na:13,busy:0,invalid:2,noring:0,
+    will:60,wont:7,ignored:16,
+    dur:[1,2,56,24],
+    p1:109,p2:50,p3:2,only1:57,
+    doc:{smb:29,jdcp:12,dcce:0,jcpg:0,mb:0,rm:0,mra:25,other:43},
+    act:{'Imp. Preliminar':25,'Entrega Prótesis':20,'P. Enfilado':17,'Control':15,'P. Rodete':14,'Valoración':11,'Imp. Definitiva':7}
+  },
+  '929':{
+    label:'29 sep',total:56,answered:44,vm:6,na:3,busy:1,invalid:2,noring:0,
+    will:24,wont:2,ignored:18,
+    dur:[4,6,25,9],
+    p1:56,p2:30,p3:9,only1:26,
+    doc:{smb:0,jdcp:0,dcce:0,jcpg:25,mb:0,rm:22,mra:0,yetm:9,other:0},
+    act:{'P. Enfilado':16,'Control':10,'Entrega Prótesis':10,'Valoración':9,'Imp. Preliminar':6,'P. Rodete':3,'Imp. Definitiva':2}
+  },
+  '930':{
+    label:'30 sep',total:78,answered:63,vm:5,na:8,busy:1,invalid:0,noring:1,
+    will:45,wont:3,ignored:15,
+    dur:[2,3,37,21],
+    p1:78,p2:29,p3:1,only1:49,
+    doc:{smb:0,jdcp:0,dcce:11,jcpg:0,mb:0,rm:23,mra:20,yetm:0,cvb:13,jec:0,mido:11,yimo:0,other:0},
+    act:{'P. Enfilado':20,'Imp. Preliminar':15,'Valoración':13,'Entrega Prótesis':11,'Imp. Definitiva':8,'P. Rodete':6,'Control':5}
+  },
+  '1001':{
+    label:'1 oct',total:93,answered:66,vm:12,na:9,busy:2,invalid:3,noring:1,
+    will:40,wont:2,ignored:24,
+    dur:[3,1,40,22],
+    p1:93,p2:30,p3:1,only1:63,
+    doc:{smb:13,jdcp:0,dcce:0,jcpg:23,mb:22,rm:25,mra:0,yetm:0,cvb:10,jec:0,mido:0,yimo:0,other:0},
+    act:{'P. Enfilado':23,'P. Rodete':21,'Imp. Preliminar':13,'Entrega Prótesis':13,'Control':9,'Imp. Definitiva':8,'Valoración':6}
+  },
+  '1006':{
+    label:'6 oct',total:61,answered:38,vm:12,na:4,busy:2,invalid:3,noring:2,
+    will:27,wont:4,ignored:7,
+    dur:[2,3,22,11],
+    p1:61,p2:28,p3:3,only1:33,
+    doc:{smb:24,jdcp:0,dcce:0,jcpg:0,mb:0,rm:26,mra:0,yetm:11,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'Imp. Definitiva':11,'P. Enfilado':11,'Valoración':10,'Control':9,'Imp. Preliminar':8,'P. Rodete':7,'Entrega Prótesis':4,'Placa Neuromiorelajante':1}
+  },
+  '1007':{
+    label:'7 oct',total:84,answered:68,vm:5,na:6,busy:4,invalid:0,noring:1,
+    will:37,wont:6,ignored:25,
+    dur:[4,7,45,12],
+    p1:84,p2:31,p3:3,only1:53,
+    doc:{smb:0,jdcp:0,dcce:15,jcpg:0,mb:0,rm:29,mra:18,yetm:0,cvb:0,jec:0,mido:22,yimo:0,other:0},
+    act:{'P. Enfilado':22,'Imp. Definitiva':14,'Valoración':13,'Control':11,'Imp. Preliminar':11,'P. Rodete':8,'Entrega Prótesis':5}
+  },
+  '1014':{
+    label:'14 oct',total:121,answered:101,vm:4,na:12,busy:1,invalid:0,noring:3,
+    will:59,wont:8,ignored:34,
+    dur:[4,5,60,32],
+    p1:121,p2:28,p3:2,only1:93,
+    doc:{smb:31,jdcp:0,dcce:15,jcpg:0,mb:0,rm:24,mra:29,yetm:0,cvb:13,jec:9,mido:0,yimo:0,other:0},
+    act:{'P. Enfilado':27,'P. Rodete':23,'Entrega Prótesis':19,'Imp. Preliminar':18,'Valoración':18,'Imp. Definitiva':8,'Control':8}
+  },
+  '1015':{
+    label:'15 oct',total:90,answered:72,vm:2,na:13,busy:1,invalid:2,noring:0,
+    will:42,wont:7,ignored:23,
+    dur:[3,6,44,19],
+    p1:90,p2:31,p3:4,only1:59,
+    doc:{smb:17,jdcp:0,dcce:0,jcpg:27,mb:11,rm:24,mra:0,yetm:0,cvb:11,jec:0,mido:0,yimo:0,other:0},
+    act:{'Entrega Prótesis':23,'P. Rodete':23,'P. Enfilado':12,'Imp. Preliminar':10,'Control':9,'Imp. Definitiva':7,'Valoración':6}
+  },
+  '1016':{
+    label:'16 oct',total:77,answered:57,vm:10,na:8,busy:2,invalid:0,noring:0,
+    will:42,wont:4,ignored:11,
+    dur:[1,4,34,18],
+    p1:77,p2:25,p3:1,only1:52,
+    doc:{smb:35,jdcp:27,dcce:15,jcpg:0,mb:0,rm:0,mra:0,yetm:0,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'P. Rodete':24,'P. Enfilado':18,'Valoración':13,'Entrega Prótesis':12,'Control':8,'Imp. Preliminar':1,'Imp. Definitiva':1}
+  },
+  '1019':{
+    label:'19 oct',total:116,answered:92,vm:12,na:10,busy:0,invalid:1,noring:1,
+    will:59,wont:6,ignored:27,
+    dur:[2,8,57,25],
+    p1:116,p2:60,p3:18,only1:56,
+    doc:{smb:44,jdcp:10,dcce:0,jcpg:0,mb:0,rm:0,mra:24,yetm:0,cvb:0,jec:0,mido:20,yimo:18,other:0},
+    act:{'Entrega Prótesis':24,'Control':24,'P. Enfilado':19,'P. Rodete':18,'Valoración':14,'Imp. Preliminar':12,'Imp. Definitiva':4,'Resina':1}
+  },
+  '1020':{
+    label:'20 oct',total:111,answered:93,vm:6,na:8,busy:0,invalid:4,noring:0,
+    will:48,wont:7,ignored:38,
+    dur:[5,7,59,22],
+    p1:111,p2:56,p3:18,only1:55,
+    doc:{smb:29,jdcp:0,dcce:0,jcpg:26,mb:0,rm:25,mra:17,yetm:14,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'P. Enfilado':31,'P. Rodete':29,'Valoración':13,'Entrega Prótesis':12,'Imp. Definitiva':9,'Imp. Preliminar':9,'Control':8}
+  },
+  '1021':{
+    label:'21 oct',total:120,answered:94,vm:8,na:16,busy:0,invalid:1,noring:1,
+    will:60,wont:13,ignored:21,
+    dur:[2,3,65,24],
+    p1:120,p2:56,p3:18,only1:64,
+    doc:{smb:38,jdcp:0,dcce:14,jcpg:0,mb:0,rm:28,mra:16,yetm:0,cvb:0,jec:0,mido:24,yimo:0,other:0},
+    act:{'P. Rodete':33,'P. Enfilado':24,'Entrega Prótesis':17,'Control':17,'Imp. Definitiva':11,'Imp. Preliminar':11,'Valoración':7}
+  },
+  '1022':{
+    label:'22 oct',total:131,answered:98,vm:12,na:19,busy:1,invalid:1,noring:0,
+    will:57,wont:8,ignored:33,
+    dur:[5,8,58,27],
+    p1:131,p2:50,p3:12,only1:81,
+    doc:{smb:43,jdcp:0,dcce:0,jcpg:20,mb:20,rm:36,mra:0,yetm:0,cvb:12,jec:0,mido:0,yimo:0,other:0},
+    act:{'P. Enfilado':35,'P. Rodete':30,'Entrega Prótesis':18,'Imp. Definitiva':17,'Control':12,'Valoración':10,'Imp. Preliminar':9}
+  },
+  '1023':{
+    label:'23 oct',total:108,answered:73,vm:11,na:19,busy:0,invalid:5,noring:0,
+    will:48,wont:4,ignored:21,
+    dur:[5,2,54,12],
+    p1:108,p2:32,p3:2,only1:76,
+    doc:{smb:28,jdcp:24,dcce:11,jcpg:19,mb:9,rm:17,mra:0,yetm:0,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'Entrega Prótesis':31,'P. Enfilado':30,'P. Rodete':17,'Imp. Definitiva':12,'Imp. Preliminar':7,'Valoración':6,'Control':5}
+  },
+  '1026':{
+    label:'26 oct',total:94,answered:72,vm:7,na:12,busy:1,invalid:2,noring:0,
+    will:58,wont:1,ignored:13,
+    dur:[1,9,46,16],
+    p1:94,p2:37,p3:6,only1:57,
+    doc:{smb:38,jdcp:13,dcce:0,jcpg:0,mb:0,rm:0,mra:24,yetm:0,cvb:0,jec:0,mido:0,yimo:19,other:0},
+    act:{'Entrega Prótesis':32,'P. Enfilado':31,'P. Rodete':10,'Control':8,'Valoración':7,'Imp. Definitiva':3,'Imp. Preliminar':2,'Resina':1}
+  },
+  '1028':{
+    label:'28 oct',total:45,answered:34,vm:3,na:6,busy:1,invalid:0,noring:1,
+    will:18,wont:3,ignored:13,
+    dur:[2,1,23,8],
+    p1:45,p2:19,p3:5,only1:26,
+    doc:{smb:0,jdcp:0,dcce:0,jcpg:0,mb:0,rm:21,mra:0,yetm:0,cvb:13,jec:0,mido:11,yimo:0,other:0},
+    act:{'P. Enfilado':15,'P. Rodete':11,'Entrega Prótesis':10,'Imp. Definitiva':4,'Imp. Preliminar':2,'Control':2,'Valoración':1}
+  },
+  '1029':{
+    label:'29 oct',total:85,answered:69,vm:5,na:9,busy:2,invalid:0,noring:0,
+    will:40,wont:7,ignored:22,
+    dur:[2,6,46,15],
+    p1:85,p2:38,p3:0,only1:47,
+    doc:{smb:11,jdcp:0,dcce:0,jcpg:21,mb:19,rm:24,mra:0,yetm:0,cvb:10,jec:0,mido:0,yimo:0,other:0},
+    act:{'P. Enfilado':26,'P. Rodete':19,'Entrega Prótesis':15,'Control':14,'Imp. Preliminar':5,'Imp. Definitiva':4,'Valoración':2}
+  },
+  '1030':{
+    label:'30 oct',total:87,answered:69,vm:6,na:10,busy:1,invalid:1,noring:0,
+    will:43,wont:7,ignored:19,
+    dur:[2,6,47,14],
+    p1:87,p2:32,p3:5,only1:55,
+    doc:{smb:26,jdcp:22,dcce:0,jcpg:21,mb:0,rm:18,mra:0,yetm:0,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'Entrega Prótesis':35,'P. Enfilado':28,'P. Rodete':14,'Valoración':3,'Control':3,'Imp. Preliminar':2,'Imp. Definitiva':1,'Placa Neuromiorelajante':1}
+  },
+  '1104':{
+    label:'4 nov',total:79,answered:63,vm:5,na:9,busy:0,invalid:2,noring:0,
+    will:39,wont:11,ignored:13,
+    dur:[5,2,33,23],
+    p1:79,p2:19,p3:2,only1:60,
+    doc:{smb:38,jdcp:0,dcce:0,jcpg:0,mb:0,rm:20,mra:0,yetm:0,cvb:11,jec:0,mido:10,yimo:0,other:0},
+    act:{'P. Rodete':24,'Entrega Prótesis':17,'P. Enfilado':17,'Imp. Definitiva':9,'Imp. Preliminar':6,'Control':3,'Valoración':3}
+  },
+  '1105':{
+    label:'5 nov',total:120,answered:94,vm:11,na:13,busy:0,invalid:2,noring:0,
+    will:61,wont:11,ignored:22,
+    dur:[3,5,53,33],
+    p1:120,p2:29,p3:4,only1:91,
+    doc:{smb:42,jdcp:0,dcce:0,jcpg:22,mb:22,rm:24,mra:0,yetm:0,cvb:10,jec:0,mido:0,yimo:0,other:0},
+    act:{'P. Enfilado':36,'P. Rodete':32,'Control':15,'Entrega Prótesis':15,'Valoración':12,'Imp. Definitiva':6,'Imp. Preliminar':4}
+  },
+  '1106':{
+    label:'6 nov',total:60,answered:45,vm:8,na:5,busy:0,invalid:2,noring:0,
+    will:34,wont:2,ignored:9,
+    dur:[0,0,35,10],
+    p1:60,p2:18,p3:4,only1:42,
+    doc:{smb:0,jdcp:0,dcce:13,jcpg:23,mb:9,rm:15,mra:0,yetm:0,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'Entrega Prótesis':20,'P. Enfilado':20,'P. Rodete':12,'Valoración':4,'Imp. Definitiva':2,'Imp. Preliminar':1,'Control':1}
+  },
+  '1109':{
+    label:'9 nov',total:101,answered:77,vm:9,na:11,busy:2,invalid:2,noring:0,
+    will:53,wont:6,ignored:18,
+    dur:[4,1,59,13],
+    p1:101,p2:30,p3:4,only1:71,
+    doc:{smb:35,jdcp:15,dcce:0,jcpg:0,mb:0,rm:0,mra:31,yetm:0,cvb:0,jec:0,mido:20,yimo:0,other:0},
+    act:{'P. Enfilado':27,'Entrega Prótesis':22,'P. Rodete':19,'Imp. Preliminar':11,'Control':8,'Valoración':7,'Imp. Definitiva':7}
+  },
+  '1111':{
+    label:'11 nov',total:70,answered:52,vm:8,na:9,busy:1,invalid:0,noring:0,
+    will:39,wont:3,ignored:10,
+    dur:[1,6,35,10],
+    p1:70,p2:22,p3:5,only1:48,
+    doc:{smb:11,jdcp:0,dcce:10,jcpg:0,mb:0,rm:23,mra:0,yetm:0,cvb:10,jec:6,mido:10,yimo:0,other:0},
+    act:{'Entrega Prótesis':14,'Valoración':13,'P. Enfilado':11,'Imp. Preliminar':9,'Control':9,'P. Rodete':9,'Imp. Definitiva':4,'Rebases':1}
+  },
+  '1112':{
+    label:'12 nov',total:76,answered:58,vm:8,na:10,busy:0,invalid:0,noring:0,
+    will:34,wont:3,ignored:21,
+    dur:[4,3,45,6],
+    p1:76,p2:30,p3:3,only1:46,
+    doc:{smb:15,jdcp:0,dcce:0,jcpg:22,mb:21,rm:18,mra:0,yetm:0,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'P. Enfilado':16,'Valoración':13,'Entrega Prótesis':13,'P. Rodete':12,'Control':9,'Imp. Definitiva':7,'Imp. Preliminar':6}
+  },
+  '1113':{
+    label:'13 nov',total:64,answered:53,vm:4,na:3,busy:4,invalid:0,noring:0,
+    will:40,wont:2,ignored:11,
+    dur:[3,2,40,8],
+    p1:64,p2:20,p3:1,only1:44,
+    doc:{smb:6,jdcp:0,dcce:10,jcpg:23,mb:7,rm:18,mra:0,yetm:0,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'Entrega Prótesis':24,'Valoración':12,'P. Enfilado':10,'P. Rodete':9,'Imp. Preliminar':4,'Control':4,'Imp. Definitiva':1}
+  },
+  '1117':{
+    label:'17 nov',total:108,answered:88,vm:5,na:15,busy:0,invalid:0,noring:0,
+    will:74,wont:1,ignored:13,
+    dur:[2,1,61,24],
+    p1:108,p2:42,p3:6,only1:66,
+    doc:{smb:27,jdcp:0,dcce:0,jcpg:24,mb:0,rm:21,mra:23,yetm:13,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'Valoración':20,'P. Enfilado':19,'Imp. Preliminar':16,'Entrega Prótesis':15,'Control':15,'P. Rodete':11,'Imp. Definitiva':6,'Entrega de Placa':4,'Raspaje y Alisado':1,'Rebases':1}
+  },
+  '1118':{
+    label:'18 nov',total:125,answered:89,vm:10,na:18,busy:2,invalid:3,noring:3,
+    will:61,wont:7,ignored:21,
+    dur:[1,4,58,26],
+    p1:125,p2:42,p3:7,only1:83,
+    doc:{smb:19,jdcp:0,dcce:16,jcpg:21,mb:0,rm:14,mra:25,yetm:0,cvb:10,jec:0,mido:20,yimo:0,other:0},
+    act:{'P. Enfilado':25,'Valoración':24,'Entrega Prótesis':24,'P. Rodete':21,'Control':12,'Imp. Preliminar':12,'Imp. Definitiva':7}
+  },
+  '1120':{
+    label:'20 nov',total:82,answered:66,vm:6,na:8,busy:1,invalid:1,noring:0,
+    will:39,wont:2,ignored:25,
+    dur:[1,5,42,18],
+    p1:82,p2:24,p3:3,only1:58,
+    doc:{smb:27,jdcp:0,dcce:12,jcpg:18,mb:9,rm:16,mra:0,yetm:0,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'P. Enfilado':21,'Entrega Prótesis':21,'P. Rodete':15,'Valoración':13,'Imp. Definitiva':5,'Imp. Preliminar':4,'Control':3}
+  },
+  '1123':{
+    label:'23 nov',total:102,answered:82,vm:6,na:10,busy:1,invalid:3,noring:0,
+    will:58,wont:1,ignored:23,
+    dur:[4,2,55,21],
+    p1:102,p2:37,p3:1,only1:65,
+    doc:{smb:32,jdcp:0,dcce:0,jcpg:0,mb:0,rm:0,mra:27,yetm:0,cvb:0,jec:0,mido:19,yimo:24,other:0},
+    act:{'P. Enfilado':23,'Entrega Prótesis':18,'Control':17,'P. Rodete':14,'Valoración':14,'Imp. Preliminar':10,'Imp. Definitiva':6}
+  },
+  '1124':{
+    label:'24 nov',total:95,answered:71,vm:10,na:10,busy:2,invalid:1,noring:1,
+    will:43,wont:6,ignored:22,
+    dur:[2,3,52,14],
+    p1:95,p2:34,p3:6,only1:61,
+    doc:{smb:26,jdcp:0,dcce:0,jcpg:22,mb:0,rm:21,mra:18,yetm:8,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'P. Enfilado':20,'Imp. Preliminar':19,'Valoración':17,'P. Rodete':12,'Control':10,'Entrega Prótesis':8,'Imp. Definitiva':7,'Entrega de Placa':2}
+  },
+  '1125':{
+    label:'25 nov',total:114,answered:84,vm:11,na:14,busy:3,invalid:0,noring:2,
+    will:58,wont:6,ignored:20,
+    dur:[3,6,56,19],
+    p1:114,p2:41,p3:3,only1:73,
+    doc:{smb:18,jdcp:0,dcce:12,jcpg:17,mb:0,rm:20,mra:0,yetm:0,cvb:8,jec:28,mido:11,yimo:0,other:0},
+    act:{'Entrega Prótesis':29,'P. Enfilado':16,'Imp. Preliminar':15,'Imp. Definitiva':15,'Valoración':14,'Control':14,'P. Rodete':11}
+  },
+  '1130':{
+    label:'30 nov',total:82,answered:63,vm:3,na:15,busy:0,invalid:1,noring:0,
+    will:39,wont:1,ignored:23,
+    dur:[4,4,43,12],
+    p1:82,p2:24,p3:2,only1:58,
+    doc:{smb:25,jdcp:0,dcce:0,jcpg:0,mb:0,rm:0,mra:20,yetm:0,cvb:0,jec:0,mido:17,yimo:20,other:0},
+    act:{'P. Enfilado':18,'Entrega Prótesis':18,'Control':13,'Valoración':11,'Imp. Definitiva':11,'P. Rodete':6,'Imp. Preliminar':5}
+  },
+  '1201':{
+    label:'1 dic',total:101,answered:78,vm:7,na:16,busy:0,invalid:0,noring:0,
+    will:41,wont:6,ignored:31,
+    dur:[4,5,51,18],
+    p1:101,p2:28,p3:2,only1:73,
+    doc:{smb:33,jdcp:0,dcce:0,jcpg:16,mb:0,rm:20,mra:22,yetm:10,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'Imp. Definitiva':19,'Valoración':17,'Imp. Preliminar':16,'Entrega Prótesis':15,'Control':12,'P. Enfilado':10,'P. Rodete':8,'Entrega de Placa':2,'Rebases':1,'Impresión de Placa':1}
+  },
+  '1202':{
+    label:'2 dic',total:125,answered:106,vm:1,na:11,busy:5,invalid:2,noring:0,
+    will:69,wont:8,ignored:29,
+    dur:[8,4,60,34],
+    p1:125,p2:43,p3:6,only1:82,
+    doc:{smb:24,jdcp:0,dcce:12,jcpg:24,mb:0,rm:22,mra:20,yetm:0,cvb:11,jec:0,mido:12,yimo:0,other:0},
+    act:{'Valoración':25,'P. Rodete':22,'Imp. Preliminar':20,'P. Enfilado':18,'Imp. Definitiva':16,'Entrega Prótesis':13,'Control':10,'Impresión':1}
+  },
+  '1203':{
+    label:'3 dic',total:103,answered:69,vm:11,na:15,busy:5,invalid:3,noring:0,
+    will:42,wont:6,ignored:21,
+    dur:[2,3,45,19],
+    p1:103,p2:33,p3:1,only1:70,
+    doc:{smb:29,jdcp:0,dcce:0,jcpg:21,mb:22,rm:19,mra:0,yetm:0,cvb:12,jec:0,mido:0,yimo:0,other:0},
+    act:{'P. Enfilado':21,'P. Rodete':20,'Imp. Preliminar':16,'Control':15,'Imp. Definitiva':12,'Valoración':9,'Entrega Prótesis':9,'Entrega de Placa':1}
+  },
+  '1204':{
+    label:'4 dic',total:145,answered:113,vm:9,na:20,busy:1,invalid:2,noring:0,
+    will:77,wont:9,ignored:27,
+    dur:[2,0,76,35],
+    p1:145,p2:53,p3:3,only1:92,
+    doc:{smb:28,jdcp:27,dcce:10,jcpg:22,mb:9,rm:14,mra:7,yetm:0,cvb:0,jec:28,mido:0,yimo:0,other:0},
+    act:{'Entrega Prótesis':28,'P. Rodete':27,'P. Enfilado':25,'Imp. Preliminar':20,'Valoración':19,'Control':12,'Imp. Definitiva':11,'Impresión':2,'Rebases':1}
+  },
+  '1207':{
+    label:'7 dic',total:81,answered:70,vm:4,na:5,busy:1,invalid:1,noring:0,
+    will:45,wont:4,ignored:21,
+    dur:[4,4,34,28],
+    p1:81,p2:26,p3:5,only1:55,
+    doc:{smb:28,jdcp:15,dcce:0,jcpg:0,mb:0,rm:0,mra:0,yetm:0,cvb:0,jec:0,mido:16,yimo:22,other:0},
+    act:{'Imp. Preliminar':20,'Entrega Prótesis':20,'Valoración':11,'P. Enfilado':11,'P. Rodete':9,'Imp. Definitiva':5,'Control':5}
+  },
+  '1214':{
+    label:'14 dic',total:85,answered:65,vm:10,na:8,busy:2,invalid:0,noring:0,
+    will:39,wont:6,ignored:20,
+    dur:[7,3,41,14],
+    p1:85,p2:32,p3:3,only1:53,
+    doc:{smb:21,jdcp:16,dcce:0,jcpg:0,mb:0,rm:0,mra:21,yetm:0,cvb:0,jec:0,mido:16,yimo:11,other:0},
+    act:{'Entrega Prótesis':21,'Imp. Preliminar':17,'Imp. Definitiva':12,'P. Enfilado':12,'Valoración':10,'P. Rodete':8,'Control':5}
+  },
+  '1215':{
+    label:'15 dic',total:35,answered:30,vm:3,na:2,busy:0,invalid:0,noring:0,
+    will:23,wont:2,ignored:5,
+    dur:[1,1,20,8],
+    p1:35,p2:11,p3:1,only1:24,
+    doc:{smb:0,jdcp:0,dcce:0,jcpg:0,mb:0,rm:22,mra:0,yetm:13,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'Control':10,'Imp. Definitiva':7,'Imp. Preliminar':7,'P. Enfilado':5,'Entrega Prótesis':3,'P. Rodete':2,'Valoración':1}
+  },
+  '1216':{
+    label:'16 dic',total:76,answered:57,vm:7,na:11,busy:1,invalid:0,noring:0,
+    will:35,wont:1,ignored:21,
+    dur:[3,4,36,14],
+    p1:76,p2:20,p3:1,only1:56,
+    doc:{smb:0,jdcp:0,dcce:11,jcpg:0,mb:0,rm:25,mra:18,yetm:0,cvb:10,jec:0,mido:12,yimo:0,other:0},
+    act:{'P. Enfilado':15,'Imp. Definitiva':13,'Imp. Preliminar':12,'Control':12,'Entrega Prótesis':8,'Valoración':8,'P. Rodete':8}
+  },
+  '1217':{
+    label:'17 dic',total:91,answered:68,vm:13,na:8,busy:0,invalid:2,noring:0,
+    will:38,wont:3,ignored:27,
+    dur:[3,2,48,15],
+    p1:91,p2:29,p3:2,only1:62,
+    doc:{smb:14,jdcp:0,dcce:0,jcpg:22,mb:17,rm:27,mra:0,yetm:0,cvb:11,jec:0,mido:0,yimo:0,other:0},
+    act:{'P. Rodete':24,'P. Enfilado':18,'Entrega Prótesis':17,'Control':13,'Imp. Definitiva':7,'Imp. Preliminar':6,'Valoración':6}
+  },
+  '1218':{
+    label:'18 dic',total:48,answered:33,vm:6,na:8,busy:0,invalid:1,noring:0,
+    will:18,wont:1,ignored:14,
+    dur:[5,1,21,6],
+    p1:48,p2:20,p3:2,only1:28,
+    doc:{smb:14,jdcp:0,dcce:0,jcpg:21,mb:0,rm:13,mra:0,yetm:0,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'Entrega Prótesis':14,'Imp. Definitiva':10,'P. Rodete':9,'Imp. Preliminar':6,'Valoración':4,'P. Enfilado':4,'Control':1}
+  },
+  '1221':{
+    label:'21 dic',total:68,answered:49,vm:7,na:10,busy:2,invalid:0,noring:0,
+    will:37,wont:3,ignored:9,
+    dur:[1,4,31,13],
+    p1:68,p2:22,p3:2,only1:46,
+    doc:{smb:7,jdcp:15,dcce:0,jcpg:0,mb:0,rm:0,mra:21,yetm:0,cvb:0,jec:0,mido:14,yimo:11,other:0},
+    act:{'Entrega Prótesis':17,'P. Enfilado':14,'Imp. Preliminar':11,'Imp. Definitiva':9,'P. Rodete':9,'Valoración':5,'Control':3}
+  },
+  '1222':{
+    label:'22 dic',total:65,answered:45,vm:12,na:8,busy:0,invalid:0,noring:0,
+    will:16,wont:8,ignored:21,
+    dur:[1,1,29,14],
+    p1:65,p2:23,p3:3,only1:42,
+    doc:{smb:0,jdcp:0,dcce:0,jcpg:20,mb:0,rm:21,mra:24,yetm:0,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{'P. Rodete':18,'Imp. Definitiva':15,'Entrega Prótesis':13,'Imp. Preliminar':8,'Control':5,'Valoración':4,'P. Enfilado':2}
+  },
+  '1223':{
+    label:'23 dic',total:79,answered:65,vm:7,na:3,busy:3,invalid:1,noring:0,
+    will:33,wont:7,ignored:25,
+    dur:[0,3,45,17],
+    p1:79,p2:27,p3:4,only1:52,
+    doc:{smb:0,jdcp:0,dcce:9,jcpg:13,mb:0,rm:25,mra:18,yetm:0,cvb:0,jec:0,mido:14,yimo:0,other:0},
+    act:{'Entrega Prótesis':23,'P. Enfilado':14,'Control':11,'Imp. Preliminar':10,'P. Rodete':10,'Valoración':7,'Imp. Definitiva':4}
+  },
+};
+
+const ALL_DAYS=['504','505','506','508','512','513','515','519','520','522','527','528','602','603','604','605','610','611','617','618','619','622','623','626','630','701','703','706','707','708','709','710','715','716','717','723','724','727','729','730','731','803','804','805','806','810','811','812','813','814','818','819','820','821','825','826','828','831','901','902','903','904','907','908','909','911','914','915','916','917','918','922','923','924','925','928','929','930','1001','1006','1007','1014','1015','1016','1019','1020','1021','1022','1023','1026','1028','1029','1030','1104','1105','1106','1109','1111','1112','1113','1117','1118','1120','1123','1124','1125','1130','1201','1202','1203','1204','1207','1214','1215','1216','1217','1218','1221','1222','1223'];
+const MAYO_DAYS=['504','505','506','508','512','513','515','519','520','522','527','528'];
+const JUNIO_DAYS=['602','603','604','605','610','611','617','618','619','622','623','626','630'];
+const JULIO_DAYS=['701','703','706','707','708','709','710','715','716','717','723','724','727','729','730','731'];
+const AGOSTO_DAYS=['803','804','805','806','810','811','812','813','814','818','819','820','821','825','826','828','831'];
+const SEPTIEMBRE_DAYS=['901','902','903','904','907','908','909','911','914','915','916','917','918','922','923','924','925','928','929','930'];
+const OCTUBRE_DAYS=['1001','1006','1007','1014','1015','1016','1019','1020','1021','1022','1023','1026','1028','1029','1030'];
+const NOVIEMBRE_DAYS=['1104','1105','1106','1109','1111','1112','1113','1117','1118','1120','1123','1124','1125','1130'];
+const DICIEMBRE_DAYS=['1201','1202','1203','1204','1207','1214','1215','1216','1217','1218','1221','1222','1223'];
+
+// Doctors: real names + distinct palette (NOT all blues)
+const DOC_KEYS  =['smb','jdcp','dcce','jcpg','mb','rm','mra','yetm','cvb','jec','mido','yimo','other'];
+const DOC_NAMES =['Sandra M. Bolaños','José D. Castro P.','Diana C. Castro E.','Julio C. Páez G.','Marcelo Benjumea','Rafael Mantilla','Melissa Ríos A.','Yamel E. Tilaguy M.','Carolina Vallejo B.','Juan Elías Cabarcas','María I. Dávila O.','Yiseth I. Miranda O.','Otros/Visitantes'];
+const DOC_COLORS=['#0c41ab','#e07b00','#1a9e60','#8b1fbc','#c0392b','#0891b2','#d97706','#be185d','#65a30d','#0369a1','#ca8a04','#4f46e5','#94a3b8'];
+
+const ACT_ORDER=['Valoración','Entrega Prótesis','Imp. Preliminar','P. Enfilado','P. Rodete','Imp. Definitiva','Control','Placa Neuromiorelajante','Resina','Rebases','Entrega de Placa','Raspaje y Alisado','Impresión de Placa','Impresión'];
+const ACT_COLORS=['#0c41ab','#1a9e60','#2e63cd','#8b1fbc','#0891b2','#d97706','#94a3b8','#be123c','#a16207','#4d7c0f','#c2410c','#0f766e','#0284c7','#a21caf'];
+
+const fmt=n=>Number(n).toLocaleString('es-CO');
+const pct=(a,b)=>b?((a/b)*100).toFixed(1)+'%':'0.0%';
+const pctN=(a,b)=>b?parseFloat(((a/b)*100).toFixed(1)):0;
+
+function agg(days){
+  const r={total:0,answered:0,vm:0,na:0,busy:0,invalid:0,noring:0,will:0,wont:0,ignored:0,
+    dur:[0,0,0,0],p2:0,p3:0,only1:0,
+    doc:{smb:0,jdcp:0,dcce:0,jcpg:0,mb:0,rm:0,mra:0,yetm:0,cvb:0,jec:0,mido:0,yimo:0,other:0},
+    act:{}};
+  days.forEach(d=>{
+    const v=DATA[d];
+    r.total+=v.total;r.answered+=v.answered;r.vm+=v.vm;r.na+=v.na;
+    r.busy+=v.busy;r.invalid+=v.invalid;r.noring+=v.noring||0;
+    r.will+=v.will;r.wont+=v.wont;r.ignored+=v.ignored;
+    v.dur.forEach((x,i)=>r.dur[i]+=x);
+    r.p2+=v.p2;r.p3+=v.p3;r.only1+=v.only1;
+    DOC_KEYS.forEach(k=>{r.doc[k]+=(v.doc[k]||0);});
+    Object.entries(v.act).forEach(([a,c])=>{r.act[a]=(r.act[a]||0)+c;});
+  });
+  return r;
+}
+
+// ══ NAV ══════════════════════════════════════════════════════════
+function st(id){
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['resumen','tendencia','doctores','cobertura','cumplimiento'][i]===id));
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='p-'+id));
+  if(id==='tendencia') buildTendencia();
+  else if(id==='doctores') buildDoctores();
+  else if(id==='cobertura') buildCobertura();
+  else if(id==='cumplimiento') buildCumplimiento();
+}
+
+// ══ FILTER ═══════════════════════════════════════════════════════
+function onPeriodo(){
+  const p=document.getElementById('periodo-sel').value;
+  document.getElementById('fecha-wrap').style.display=p==='fecha'?'flex':'none';
+  document.getElementById('rango-wrap').style.display=p==='rango'?'flex':'none';
+  if(p==='fecha'){
+    const fsel=document.getElementById('fecha-sel');
+    const opts=fsel.options;
+    fsel.value=opts[opts.length-1].value; // último día cargado
+  }
+  applyFilter();
+}
+function getRange(){
+  const p=document.getElementById('periodo-sel').value;
+  if(p==='mayo') return MAYO_DAYS;
+  if(p==='junio') return JUNIO_DAYS;
+  if(p==='julio') return JULIO_DAYS;
+  if(p==='agosto') return AGOSTO_DAYS;
+  if(p==='septiembre') return SEPTIEMBRE_DAYS;
+  if(p==='octubre') return OCTUBRE_DAYS;
+  if(p==='noviembre') return NOVIEMBRE_DAYS;
+  if(p==='diciembre') return DICIEMBRE_DAYS;
+  if(p==='todos') return ALL_DAYS;
+  if(p==='fecha') return [document.getElementById('fecha-sel').value];
+  if(p==='rango'){
+    const d1=document.getElementById('rango-desde').value;
+    const d2=document.getElementById('rango-hasta').value;
+    const i1=ALL_DAYS.indexOf(d1),i2=ALL_DAYS.indexOf(d2);
+    return ALL_DAYS.slice(Math.min(i1,i2),Math.max(i1,i2)+1);
+  }
+  return ['605'];
+}
+
+let cEncuesta=null,cTendBar=null,cCrLine=null,cCancelBar=null,cDocBar=null,cDocPie=null;
+
+// ══ RESUMEN ══════════════════════════════════════════════════════
+function applyFilter(){
+  const days=getRange();
+  const v=agg(days);
+  const surveyed=v.will+v.wont;
+  const lbl=days.length===1?DATA[days[0]].label+' 2026':DATA[days[0]].label+' – '+DATA[days[days.length-1]].label+' 2026';
+
+  document.getElementById('hdr-meta').innerHTML=lbl+' · <strong>'+fmt(v.total)+'</strong> registros';
+  document.getElementById('pill-citas').textContent=fmt(v.total)+' citas';
+  document.getElementById('lbl-periodo').textContent='INDICADORES · '+lbl.toUpperCase();
+
+  document.getElementById('k-total').textContent=fmt(v.total);
+  document.getElementById('k-total-s').textContent=days.length>1?days.length+' jornadas · ~'+Math.round(v.total/days.length)+'/día':'1 jornada';
+  document.getElementById('k-contact').textContent=fmt(v.answered);
+  document.getElementById('k-cr').textContent=pct(v.answered,v.total);
+  document.getElementById('k-will').textContent=fmt(v.will);
+  document.getElementById('k-will-p').textContent=pct(v.will,surveyed);
+  document.getElementById('k-wont').textContent=fmt(v.wont);
+  document.getElementById('k-wont-p').textContent=pct(v.wont,surveyed);
+
+  // Cancelaciones por actividad — Método Largest Remainder (Hare-Niemeyer)
+  // Garantiza: todos los valores ≥ 0, suma exacta = wont, sin negativos
+  const actCancels={};
+  days.forEach(d=>{
+    const dv=DATA[d];
+    if(dv.wont<=0) return;
+    const acts=dv.act;
+    const actTotal=Object.values(acts).reduce((a,b)=>a+b,0);
+    if(actTotal===0) return;
+    // 1. Calcular cuotas exactas
+    const quotas={};
+    Object.keys(acts).forEach(a=>{ quotas[a]=dv.wont*(acts[a]/actTotal); });
+    // 2. Tomar parte entera (floor) — siempre ≥ 0
+    const floors={};
+    Object.keys(quotas).forEach(a=>{ floors[a]=Math.floor(quotas[a]); });
+    // 3. Distribuir el sobrante a quienes tienen mayor parte decimal
+    const totalFloor=Object.values(floors).reduce((a,b)=>a+b,0);
+    const extra=dv.wont-totalFloor; // extra siempre >= 0
+    const sortedByRem=Object.keys(quotas).sort((a,b)=>(quotas[b]-floors[b])-(quotas[a]-floors[a]));
+    sortedByRem.slice(0,extra).forEach(a=>{ floors[a]+=1; });
+    // 4. Acumular
+    Object.keys(floors).forEach(a=>{
+      actCancels[a]=(actCancels[a]||0)+floors[a];
+    });
+  });
+  document.getElementById('cancel-badge').textContent=v.wont+(v.wont===1?' cupo libre':' cupos libres');
+  document.getElementById('cancel-desc').textContent=v.wont+(v.wont===1?' paciente canceló su cita':' pacientes cancelaron su cita')+' durante el período seleccionado.';
+
+  let cancelHTML='';
+  ACT_ORDER.forEach(a=>{
+    const c=Math.max(0, actCancels[a]||0); // defensa extra: nunca mostrar negativo
+    cancelHTML+=`<div class="cp ${c>0?'hi':'zero'}"><div class="cp-n">${c}</div><div class="cp-l">${a}</div></div>`;
+  });
+  cancelHTML+=`<div class="cp tot"><div class="cp-n">${v.wont}</div><div class="cp-l">Total recuperable</div></div>`;
+  document.getElementById('cancel-grid').innerHTML=cancelHTML;
+
+  document.getElementById('cancel-alert').innerHTML=v.wont>0
+    ?`<div class="aa">⚠ Se liberaron <strong>${v.wont} cupos</strong>. Tasa de cancelación: <strong>${pct(v.wont,surveyed)}</strong> sobre encuestados. Cupos disponibles para reasignación.</div>`
+    :`<div class="at">✅ <strong>0 cancelaciones</strong> en el período seleccionado. El 100% de los encuestados confirmó asistencia.</div>`;
+
+  // Donut encuesta
+  const nc=v.total-v.answered;
+  if(cEncuesta)cEncuesta.destroy();
+  cEncuesta=new Chart(document.getElementById('dc-encuesta'),{
+    type:'doughnut',
+    data:{labels:['Asistirá','Cancela','Ignoró encuesta','No contactado'],
+      datasets:[{data:[v.will,v.wont,v.ignored,nc],
+        backgroundColor:['#1a9e60','#c0392b','#94a3b8','#e2e8f0'],borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:true,cutout:'68%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.label+': '+fmt(c.raw)}},datalabels:{display:false}}}
+  });
+  document.getElementById('dc-legend').innerHTML=[
+    ['#1a9e60','Asistirá',v.will],
+    ['#c0392b','Cancela',v.wont],
+    ['#94a3b8','Ignoró encuesta',v.ignored],
+    ['#e2e8f0','No contactado',nc],
+  ].map(([c,t,val])=>`<div class="leg"><div class="leg-dot" style="background:${c}"></div>${t} — <strong>${fmt(val)}</strong> (${pct(val,v.total)})</div>`).join('');
+
+  // Hbars llamada
+  document.getElementById('hbar-llamada').innerHTML=[
+    {l:'Contestó (ANSWER)',val:v.answered,col:'#0c41ab'},
+    {l:'No contestó',val:v.na,col:'#d4820a'},
+    {l:'Buzón de voz',val:v.vm,col:'#6a3db8'},
+    {l:'Línea ocupada',val:v.busy,col:'#0891b2'},
+    {l:'Número inválido',val:v.invalid,col:'#c0392b'},
+    {l:'Sin tono',val:v.noring,col:'#64748b'},
+  ].map(h=>`<div class="hbar"><div class="hbar-lbl">${h.l}</div><div class="hbar-track"><div class="hbar-fill" style="width:${pctN(h.val,v.total)}%;background:${h.col}"></div></div><div class="hbar-val">${h.val} · ${pct(h.val,v.total)}</div></div>`).join('');
+
+  // Duración
+  const durMax=Math.max(...v.dur)||1;
+  const dCols=['#c0392b','#d4820a','#2e63cd','#1a9e60'];
+  const dLbls=['1–15 seg','16–30 seg','31–45 seg','>45 seg'];
+  document.getElementById('dur-grid').innerHTML=v.dur.map((d,i)=>`
+    <div><div class="dv" style="color:${dCols[i]}">${d}</div>
+    <div class="dbw"><div class="db" style="height:${Math.max(4,(d/durMax)*100)}%;background:${dCols[i]}"></div></div>
+    <div class="dl">${dLbls[i]}</div><div class="dp" style="color:${dCols[i]}">${pct(d,v.answered)}</div></div>`).join('');
+  const dur30plus=v.dur[2]+v.dur[3];
+  const pct30=v.answered?((dur30plus/v.answered)*100).toFixed(1):0;
+  const pct45=v.answered?((v.dur[3]/v.answered)*100).toFixed(1):0;
+  document.getElementById('dur-alert').innerHTML=`<div class="at" style="margin-top:8px;"><strong>${dur30plus} llamadas (${pct30}%)</strong> superaron los 30 segundos de conversación efectiva — de estas, el <strong>${pct45}%</strong> superó los 45 seg, indicando interacción de alta calidad.</div>`;
+
+  // Métricas
+  document.getElementById('metricas-sub').textContent=lbl;
+  document.getElementById('metricas-grid').innerHTML=`
+    <div class="stat-box"><div class="stat-n" style="color:var(--primary)">${pct(v.answered,v.total)}</div><div class="stat-l">Contact Ratio</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:var(--green)">${pct(v.will,surveyed)}</div><div class="stat-l">Tasa Confirmación</div></div>
+    <div class="stat-box"><div class="stat-n" style="color:#6a3db8">${pct(surveyed,v.answered)}</div><div class="stat-l">Survey Ratio</div></div>`;
+
+  const act=document.querySelector('.page.active');
+  if(act&&act.id==='p-tendencia') buildTendencia();
+  else if(act&&act.id==='p-doctores') buildDoctores();
+  else if(act&&act.id==='p-cobertura') buildCobertura();
+}
+
+// ══ TENDENCIA ════════════════════════════════════════════════════
+function buildTendencia(){
+  const days=getRange();
+  const gc='rgba(0,0,0,0.04)',tc='#666';
+  const lbls=days.map(d=>DATA[d].label);
+
+  if(cTendBar)cTendBar.destroy();
+  cTendBar=new Chart(document.getElementById('chart-tend-bar'),{
+    type:'bar',
+    data:{labels:lbls,datasets:[
+      {label:'Total',data:days.map(d=>DATA[d].total),backgroundColor:'rgba(12,65,171,0.18)',borderColor:'#0c41ab',borderWidth:2,borderRadius:4},
+      {label:'Contactadas',data:days.map(d=>DATA[d].answered),backgroundColor:'#1a9e60',borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},
+      plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}},
+        datalabels:{anchor:'end',align:'top',font:{weight:'700',size:10},color:'#333',formatter:v=>v>0?v:''}},
+      scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},y:{beginAtZero:true,ticks:{color:tc},grid:{color:gc}}}}
+  });
+
+  if(cCrLine)cCrLine.destroy();
+  cCrLine=new Chart(document.getElementById('chart-cr-line'),{
+    type:'line',
+    data:{labels:lbls,datasets:[{data:days.map(d=>pctN(DATA[d].answered,DATA[d].total)),
+      borderColor:'#0c41ab',backgroundColor:'rgba(12,65,171,0.08)',tension:.35,pointRadius:5,pointBackgroundColor:'#0c41ab',fill:true}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},
+        datalabels:{anchor:'top',align:'top',color:'#0c41ab',font:{weight:'700',size:9},formatter:v=>v.toFixed(1)+'%'}},
+      scales:{x:{ticks:{color:tc,font:{size:9}},grid:{color:gc}},y:{min:50,max:100,ticks:{color:tc,callback:v=>v+'%'},grid:{color:gc}}}}
+  });
+
+  if(cCancelBar)cCancelBar.destroy();
+  cCancelBar=new Chart(document.getElementById('chart-cancel-bar'),{
+    type:'bar',
+    data:{labels:lbls,datasets:[{data:days.map(d=>DATA[d].wont),backgroundColor:'#c0392b',borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:24}},
+      plugins:{legend:{display:false},
+        datalabels:{anchor:'end',align:'top',color:'#c0392b',font:{weight:'700',size:11},formatter:v=>v>0?v:''}},
+      scales:{x:{ticks:{color:tc,font:{size:9}},grid:{color:gc}},y:{beginAtZero:true,ticks:{color:tc,stepSize:1},grid:{color:gc}}}}
+  });
+
+  document.getElementById('tbl-tend').innerHTML=days.map(d=>{
+    const v=DATA[d]; const s=v.will+v.wont;
+    const cr=pctN(v.answered,v.total);
+    const dur30=(v.dur[2]+v.dur[3]);
+    return `<tr>
+      <td><strong>${v.label} 2026</strong></td>
+      <td>${v.total}</td><td>${v.answered}</td>
+      <td><span class="bdg ${cr>=80?'b-g':cr>=70?'b-y':'b-r'}">${cr.toFixed(1)}%</span></td>
+      <td>${v.will}</td>
+      <td>${v.wont>0?`<span class="bdg b-r">${v.wont}</span>`:`<span class="bdg b-g">0</span>`}</td>
+      <td>${pct(s,v.answered)}</td>
+      <td><strong>${dur30}</strong> · ${pct(dur30,v.answered)}</td>
+    </tr>`;
+  }).join('')+`<tr class="tot">
+    <td><strong>TOTAL</strong></td>
+    <td><strong>${fmt(days.reduce((a,d)=>a+DATA[d].total,0))}</strong></td>
+    <td><strong>${fmt(days.reduce((a,d)=>a+DATA[d].answered,0))}</strong></td>
+    <td><strong>${pct(days.reduce((a,d)=>a+DATA[d].answered,0),days.reduce((a,d)=>a+DATA[d].total,0))}</strong></td>
+    <td><strong>${days.reduce((a,d)=>a+DATA[d].will,0)}</strong></td>
+    <td><strong>${days.reduce((a,d)=>a+DATA[d].wont,0)}</strong></td>
+    <td>—</td><td>—</td>
+  </tr>`;
+}
+
+// ══ DOCTORES ═════════════════════════════════════════════════════
+function buildDoctores(){
+  const days=getRange();
+  const v=agg(days);
+  const lbl=days.length===1?DATA[days[0]].label+' 2026':DATA[days[0]].label+' – '+DATA[days[days.length-1]].label+' 2026';
+  const gc='rgba(0,0,0,0.04)',tc='#666';
+
+  // Only show doctors present in selection
+  const activeKeys=DOC_KEYS.filter(k=>v.doc[k]>0);
+  const activeNames=activeKeys.map(k=>DOC_NAMES[DOC_KEYS.indexOf(k)]);
+  const activeColors=activeKeys.map(k=>DOC_COLORS[DOC_KEYS.indexOf(k)]);
+  const activeVals=activeKeys.map(k=>v.doc[k]);
+  const docTotal=activeVals.reduce((a,b)=>a+b,0);
+
+  document.getElementById('doc-sub').textContent=fmt(v.total)+' citas · '+lbl;
+  document.getElementById('lbl-doc').textContent='POR DOCTOR · '+lbl.toUpperCase();
+
+  if(cDocBar)cDocBar.destroy();
+  cDocBar=new Chart(document.getElementById('chart-doc-bar'),{
+    type:'bar',
+    data:{labels:activeNames,datasets:[{label:'Citas',data:activeVals,backgroundColor:activeColors,borderRadius:5}]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:26}},
+      plugins:{legend:{display:false},
+        datalabels:{anchor:'end',align:'top',color:'#1a1a2e',font:{weight:'800',size:12},formatter:v=>v>0?fmt(v):''}},
+      scales:{x:{ticks:{color:tc,font:{size:11}},grid:{color:gc}},y:{beginAtZero:true,ticks:{color:tc},grid:{color:gc}}}}
+  });
+
+  if(cDocPie)cDocPie.destroy();
+  cDocPie=new Chart(document.getElementById('dc-doc'),{
+    type:'doughnut',
+    data:{labels:activeNames,datasets:[{data:activeVals,backgroundColor:activeColors,borderWidth:3,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:true,cutout:'55%',
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>' '+c.label+': '+fmt(c.raw)+' citas'}},datalabels:{display:false}}}
+  });
+
+  document.getElementById('doc-legend').innerHTML=activeNames.map((n,i)=>
+    `<div class="leg"><div class="leg-dot" style="background:${activeColors[i]}"></div>${n} — <strong>${fmt(activeVals[i])}</strong> (${pct(activeVals[i],docTotal)})</div>`
+  ).join('');
+
+  document.getElementById('tbl-doc').innerHTML=activeNames.map((n,i)=>
+    `<tr><td><strong style="color:${activeColors[i]}">${n}</strong></td><td>${fmt(activeVals[i])}</td><td><span class="bdg b-b">${pct(activeVals[i],docTotal)}</span></td></tr>`
+  ).join('')+`<tr class="tot"><td><strong>TOTAL</strong></td><td><strong>${fmt(docTotal)}</strong></td><td><strong>100%</strong></td></tr>`;
+
+  // Actividades — datos reales del período
+  const acts=v.act;
+  const actsSorted=Object.entries(acts).sort((a,b)=>b[1]-a[1]);
+  const actsTotal=actsSorted.reduce((a,[,c])=>a+c,0);
+  const actMax=actsSorted[0]?actsSorted[0][1]:1;
+  document.getElementById('act-sub').textContent=fmt(actsTotal)+' citas · '+lbl;
+  document.getElementById('act-bars').innerHTML=actsSorted.map(([a,c],i)=>{
+    const col=ACT_COLORS[ACT_ORDER.indexOf(a)]||'#94a3b8';
+    return `<div class="br">
+      <div class="bl">${a}</div>
+      <div class="bt"><div class="bf" style="width:${pctN(c,actMax*1.05)}%;background:${col}"></div></div>
+      <div class="bv"><strong>${fmt(c)}</strong> · ${pct(c,actsTotal)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══ COBERTURA ════════════════════════════════════════════════════
+function buildCobertura(){
+  const days=getRange();
+  const v=agg(days);
+  const lbl=days.length===1?DATA[days[0]].label+' 2026':DATA[days[0]].label+' – '+DATA[days[days.length-1]].label+' 2026';
+  document.getElementById('lbl-cob').textContent='FUENTES Y COBERTURA TELEFÓNICA · '+lbl.toUpperCase();
+
+  const sinAlt=v.only1;
+  const conAlt=v.p2;
+  const crActual=pct(v.answered,v.total);
+
+  // KPI 1: con teléfono principal (siempre = total)
+  document.getElementById('cob-p0').textContent=fmt(v.total);
+
+  // KPI 2: sin número alterno (el más crítico)
+  document.getElementById('cob-p1').textContent=fmt(sinAlt);
+  document.getElementById('cob-p1-pct').textContent=pct(sinAlt,v.total)+' del total · sin reintento posible';
+
+  // KPI 3: con 3er teléfono
+  document.getElementById('cob-p3').textContent=fmt(v.p3);
+  document.getElementById('cob-p3-pct').textContent=pct(v.p3,v.total)+' del total tienen un 3er teléfono';
+  document.getElementById('cob-p3-note').textContent=
+    v.p3>0
+      ? `${pct(v.p3,v.total)} del total tienen un tercer teléfono para un reintento posible.`
+      : 'Ningún paciente tiene un 3er teléfono registrado en este período.';
+
+  // Alerta principal — texto dinámico exacto
+  document.getElementById('cob-alert-main').innerHTML=`<div class="ar" style="margin-top:0;">
+    🔴 <strong>${fmt(sinAlt)} pacientes (${pct(sinAlt,v.total)}) NO TIENEN un segundo teléfono.</strong>
+    Si en el teléfono principal no contestan la llamada, no hay forma de otra alternativa de contacto.
+    Registrar un número alterno en su ficha permitiría una segunda oportunidad de confirmación y mejoraría el contact ratio.
+  </div>`;
+
+  // Barras
+  document.getElementById('hbar-cobertura').innerHTML=[
+    {l:'Sin número alterno', val:sinAlt, col:'#94a3b8'},
+    {l:'Con 2do teléfono',   val:v.p2,   col:'#d4820a'},
+    {l:'Con 3er teléfono',   val:v.p3,   col:'#1a9e60'},
+  ].map(h=>`<div class="hbar">
+    <div class="hbar-lbl">${h.l}</div>
+    <div class="hbar-track"><div class="hbar-fill" style="width:${pctN(h.val,v.total)}%;background:${h.col}"></div></div>
+    <div class="hbar-val">${fmt(h.val)} · ${pct(h.val,v.total)}</div>
+  </div>`).join('');
+
+  // Tip dinámico — texto exacto solicitado
+  document.getElementById('cob-alert-tip').innerHTML=`<div class="ai" style="margin-top:10px;">
+    💡 Si los <strong>${fmt(sinAlt)} pacientes sin teléfono alterno</strong> registraran un 2do número,
+    el contact ratio potencial subiría de <strong>${crActual}</strong> actual hacia <strong>&gt;90%</strong>,
+    asumiendo una tasa de respuesta similar en el reintento.
+  </div>`;
+
+  // Tabla por jornada
+  document.getElementById('tbl-cob').innerHTML=days.map(d=>{
+    const dv=DATA[d];
+    const pctA=pctN(dv.p2,dv.total);
+    return `<tr>
+      <td><strong>${dv.label} 2026</strong></td>
+      <td>${dv.total}</td>
+      <td><strong style="color:#c0392b">${dv.only1}</strong> <span class="bdg b-r">${pct(dv.only1,dv.total)}</span></td>
+      <td>${dv.p2} <span class="bdg b-y">${pct(dv.p2,dv.total)}</span></td>
+      <td>${dv.p3>0?dv.p3+' <span class="bdg b-g">'+pct(dv.p3,dv.total)+'</span>':'—'}</td>
+      <td><span class="bdg ${pctA>=40?'b-g':'b-y'}">${pct(dv.p2,dv.total)}</span></td>
+    </tr>`;
+  }).join('')+`<tr class="tot">
+    <td><strong>TOTAL</strong></td>
+    <td><strong>${fmt(days.reduce((a,d)=>a+DATA[d].total,0))}</strong></td>
+    <td><strong style="color:#c0392b">${fmt(v.only1)}</strong> (${pct(v.only1,v.total)})</td>
+    <td><strong>${fmt(v.p2)}</strong> (${pct(v.p2,v.total)})</td>
+    <td><strong>${fmt(v.p3)}</strong> (${pct(v.p3,v.total)})</td>
+    <td><strong>${pct(v.p2,v.total)}</strong></td>
+  </tr>`;
+}
+
+
+// ══ CUMPLIMIENTO ═════════════════════════════════════════════════
+// Datos: lun-sáb, sin festivos Colombia, desde 4 may hasta hoy 9 jun 2026
+// Mayo: 23 días hábiles  |  Junio (hasta hoy): 6 días hábiles  |  Total: 29
+const MONTHS_CUM = {
+  mayo: {
+    label:'Mayo 2026', habil:23, sent:12, missing:11,
+    color:'#0c41ab', colorBg:'#dbeafe',
+    missing_days:['Jue 7','Sáb 9','Lun 11','Jue 14','Sáb 16','Jue 21','Sáb 23','Lun 25','Mar 26','Vie 29','Sáb 30']
+  },
+  junio: {
+    label:'Junio 2026 (cerrado)', habil:23, sent:14, missing:9,
+    color:'#1a5c3a', colorBg:'#d1fae5',
+    missing_days:['Lun 1','Sáb 6','Mar 9','Vie 12','Sáb 13','Mar 16','Sáb 20','Mié 24','Jue 25','Sáb 27','Lun 29']
+  },
+  julio: {
+    label:'Julio 2026 (cerrado)', habil:28, sent:16, missing:12,
+    color:'#6a3db8', colorBg:'#ede9fe',
+    missing_days:['Jue 2','Sáb 4','Sáb 11','Lun 13','Mar 14','Sáb 18','Lun 20','Mar 21','Mié 22','Sáb 25','Mar 28','Sáb 1 ago']
+  },
+  agosto: {
+    label:'Agosto 2026 (cerrado)', habil:20, sent:17, missing:3,
+    color:'#0891b2', colorBg:'#cffafe',
+    missing_days:['Lun 17','Lun 24','Jue 27']
+  },
+  septiembre: {
+    label:'Septiembre 2026 (al 30 sep)', habil:22, sent:20, missing:2,
+    color:'#059669', colorBg:'#d1fae5',
+    missing_days:['Jue 10 Sep','Sáb 12 Sep','Lun 21 Sep','Sáb 26 Sep']
+  },
+  octubre: {
+    label:'Octubre 2026 (cerrado)', habil:26, sent:15, missing:11,
+    color:'#9d174d', colorBg:'#fce7f3',
+    missing_days:['Vie 2 Oct','Sáb 3 Oct','Lun 5 Oct','Jue 8 Oct','Vie 9 Oct','Sáb 10 Oct','Mar 13 Oct','Sáb 17 Oct','Sáb 24 Oct','Mar 27 Oct','Sáb 31 Oct']
+  },
+  noviembre: {
+    label:'Noviembre 2026 (cerrado)', habil:23, sent:14, missing:9,
+    color:'#0f766e', colorBg:'#ccfbf1',
+    missing_days:['Mar 3 Nov','Sáb 7 Nov','Mar 10 Nov','Sáb 14 Nov','Jue 19 Nov','Sáb 21 Nov','Jue 26 Nov','Vie 27 Nov','Sáb 28 Nov']
+  },
+  diciembre: {
+    label:'Diciembre 2026 (al 23 dic)', habil:19, sent:13, missing:6,
+    color:'#0369a1', colorBg:'#e0f2fe',
+    missing_days:['Sáb 5 Dic','Mié 9 Dic','Jue 10 Dic','Vie 11 Dic','Sáb 12 Dic','Sáb 19 Dic']
+  },
+  total: {
+    label:'Acumulado', habil:181, sent:131, missing:50,
+    color:'#7a4800', colorBg:'#fef3c7',
+    missing_days:[]
+  }
+};
+
+const WEEKS = [
+  {label:'Sem 4–9 May',   sent:4,total:6, days:[
+    {d:'Lun 4',s:'ok'},{d:'Mar 5',s:'ok'},{d:'Mié 6',s:'ok'},
+    {d:'Jue 7',s:'missing'},{d:'Vie 8',s:'ok'},{d:'Sáb 9',s:'missing'}]},
+  {label:'Sem 11–16 May', sent:3,total:6, days:[
+    {d:'Lun 11',s:'missing'},{d:'Mar 12',s:'ok'},{d:'Mié 13',s:'ok'},
+    {d:'Jue 14',s:'missing'},{d:'Vie 15',s:'ok'},{d:'Sáb 16',s:'missing'}]},
+  {label:'Sem 19–23 May', sent:3,total:5, days:[
+    {d:'Mar 19',s:'ok'},{d:'Mié 20',s:'ok'},
+    {d:'Jue 21',s:'missing'},{d:'Vie 22',s:'ok'},{d:'Sáb 23',s:'missing'}]},
+  {label:'Sem 25–30 May', sent:2,total:6, days:[
+    {d:'Lun 25',s:'missing'},{d:'Mar 26',s:'missing'},{d:'Mié 27',s:'ok'},
+    {d:'Jue 28',s:'ok'},{d:'Vie 29',s:'missing'},{d:'Sáb 30',s:'missing'}]},
+  {label:'Sem 1–6 Jun',   sent:4,total:6, days:[
+    {d:'Lun 1',s:'missing'},{d:'Mar 2',s:'ok'},{d:'Mié 3',s:'ok'},
+    {d:'Jue 4',s:'ok'},{d:'Vie 5',s:'ok'},{d:'Sáb 6',s:'missing'}]},
+  {label:'Sem 9–13 Jun',  sent:2,total:5, days:[
+    {d:'Mar 9',s:'missing'},{d:'Mié 10',s:'ok'},{d:'Jue 11',s:'ok'},
+    {d:'Vie 12',s:'missing'},{d:'Sáb 13',s:'missing'}]},
+  {label:'Sem 16–20 Jun', sent:3,total:5, days:[
+    {d:'Mar 16',s:'missing'},{d:'Mié 17',s:'ok'},{d:'Jue 18',s:'ok'},
+    {d:'Vie 19',s:'ok'},{d:'Sáb 20',s:'missing'}]},
+  {label:'Sem 22–27 Jun', sent:3,total:6, days:[
+    {d:'Lun 22',s:'ok'},{d:'Mar 23',s:'ok'},{d:'Mié 24',s:'missing'},
+    {d:'Jue 25',s:'missing'},{d:'Vie 26',s:'ok'},{d:'Sáb 27',s:'missing'}]},
+  {label:'Sem 29 Jun–4 Jul',sent:3,total:6, days:[
+    {d:'Lun 29',s:'missing'},{d:'Mar 30',s:'ok'},{d:'Mié 1 Jul',s:'ok'},
+    {d:'Jue 2 Jul',s:'missing'},{d:'Vie 3 Jul',s:'ok'},{d:'Sáb 4 Jul',s:'missing'}]},
+  {label:'Sem 6–11 Jul',  sent:5,total:6, days:[
+    {d:'Lun 6',s:'ok'},{d:'Mar 7',s:'ok'},{d:'Mié 8',s:'ok'},
+    {d:'Jue 9',s:'ok'},{d:'Vie 10',s:'ok'},{d:'Sáb 11',s:'missing'}]},
+  {label:'Sem 13–18 Jul', sent:3,total:6, days:[
+    {d:'Lun 13',s:'missing'},{d:'Mar 14',s:'missing'},{d:'Mié 15',s:'ok'},
+    {d:'Jue 16',s:'ok'},{d:'Vie 17',s:'ok'},{d:'Sáb 18',s:'missing'}]},
+  {label:'Sem 20–25 Jul', sent:2,total:6, days:[
+    {d:'Lun 20',s:'missing'},{d:'Mar 21',s:'missing'},{d:'Mié 22',s:'missing'},
+    {d:'Jue 23',s:'ok'},{d:'Vie 24',s:'ok'},{d:'Sáb 25',s:'missing'}]},
+  {label:'Sem 27 Jul–1 Ago', sent:4,total:6, days:[
+    {d:'Lun 27',s:'ok'},{d:'Mar 28',s:'missing'},{d:'Mié 29',s:'ok'},
+    {d:'Jue 30',s:'ok'},{d:'Vie 31',s:'ok'},{d:'Sáb 1 Ago',s:'missing'}]},
+  {label:'Sem 3 Ago',        sent:4,total:5, days:[
+    {d:'Lun 3 Ago',s:'ok'},{d:'Mar 4 Ago',s:'ok'},{d:'Mié 5 Ago',s:'ok'},{d:'Jue 6 Ago',s:'ok'},{d:'Sáb 8 Ago',s:'missing'}]},
+  {label:'Sem 10 Ago',       sent:5,total:5, days:[
+    {d:'Lun 10 Ago',s:'ok'},{d:'Mar 11 Ago',s:'ok'},{d:'Mié 12 Ago',s:'ok'},{d:'Jue 13 Ago',s:'ok'},{d:'Vie 14 Ago',s:'ok'}]},
+  {label:'Sem 17 Ago',       sent:4,total:6, days:[
+    {d:'Lun 17 Ago',s:'missing'},{d:'Mar 18 Ago',s:'ok'},{d:'Mié 19 Ago',s:'ok'},{d:'Jue 20 Ago',s:'ok'},{d:'Vie 21 Ago',s:'ok'},{d:'Sáb 22 Ago',s:'missing'}]},
+  {label:'Sem 25 Ago',       sent:3,total:6, days:[
+    {d:'Lun 24 Ago',s:'missing'},{d:'Mar 25 Ago',s:'ok'},{d:'Mié 26 Ago',s:'ok'},{d:'Jue 27 Ago',s:'missing'},{d:'Vie 28 Ago',s:'ok'},{d:'Sáb 29 Ago',s:'missing'}]},
+  {label:'Sem 31 Ago',       sent:5,total:6, days:[
+    {d:'Lun 31 Ago',s:'ok'},{d:'Mar 1 Sep',s:'ok'},{d:'Mié 2 Sep',s:'ok'},{d:'Jue 3 Sep',s:'ok'},{d:'Vie 4 Sep',s:'ok'},{d:'Sáb 5 Sep',s:'missing'}]},
+  {label:'Sem 7 Sep',        sent:4,total:6, days:[
+    {d:'Lun 7 Sep',s:'ok'},{d:'Mar 8 Sep',s:'ok'},{d:'Mié 9 Sep',s:'ok'},{d:'Jue 10 Sep',s:'missing'},{d:'Vie 11 Sep',s:'ok'},{d:'Sáb 12 Sep',s:'missing'}]},
+  {label:'Sem 14 Sep',       sent:2,total:2, days:[
+    {d:'Lun 14 Sep',s:'ok'},{d:'Mar 15 Sep',s:'ok'}]},
+  {label:'Sem 16 Sep', sent:3,total:5, days:[
+    {d:'Mar 16 Sep',s:'ok'},{d:'Mié 17 Sep',s:'ok'},{d:'Jue 18 Sep',s:'ok'},{d:'Vie 19 Sep',s:'missing'},{d:'Sáb 20 Sep',s:'missing'}]},
+  {label:'Sem 22 Sep', sent:4,total:6, days:[
+    {d:'Lun 21 Sep',s:'missing'},{d:'Mar 22 Sep',s:'ok'},{d:'Mié 23 Sep',s:'ok'},{d:'Jue 24 Sep',s:'ok'},{d:'Vie 25 Sep',s:'ok'},{d:'Sáb 26 Sep',s:'missing'}]},
+  {label:'Sem 28 Sep', sent:4,total:6, days:[
+    {d:'Lun 28 Sep',s:'ok'},{d:'Mar 29 Sep',s:'ok'},{d:'Mié 30 Sep',s:'ok'},{d:'Jue 1 Oct',s:'ok'},{d:'Vie 2 Oct',s:'missing'},{d:'Sáb 3 Oct',s:'missing'}]},
+  {label:'Sem 5 Oct', sent:2,total:6, days:[
+    {d:'Lun 5 Oct',s:'missing'},{d:'Mar 6 Oct',s:'ok'},{d:'Mié 7 Oct',s:'ok'},{d:'Jue 8 Oct',s:'missing'},{d:'Vie 9 Oct',s:'missing'},{d:'Sáb 10 Oct',s:'missing'}]},
+  {label:'Sem 13 Oct', sent:3,total:5, days:[
+    {d:'Mar 13 Oct',s:'missing'},{d:'Mié 14 Oct',s:'ok'},{d:'Jue 15 Oct',s:'ok'},{d:'Vie 16 Oct',s:'ok'},{d:'Sáb 17 Oct',s:'missing'}]},
+  {label:'Sem 19 Oct', sent:5,total:6, days:[
+    {d:'Lun 19 Oct',s:'ok'},{d:'Mar 20 Oct',s:'ok'},{d:'Mié 21 Oct',s:'ok'},{d:'Jue 22 Oct',s:'ok'},{d:'Vie 23 Oct',s:'ok'},{d:'Sáb 24 Oct',s:'missing'}]},
+  {label:'Sem 26 Oct', sent:4,total:6, days:[
+    {d:'Lun 26 Oct',s:'ok'},{d:'Mar 27 Oct',s:'missing'},{d:'Mié 28 Oct',s:'ok'},{d:'Jue 29 Oct',s:'ok'},{d:'Vie 30 Oct',s:'ok'},{d:'Sáb 31 Oct',s:'missing'}]},
+  {label:'Sem 2 Nov', sent:3,total:5, days:[
+    {d:'Mar 3 Nov',s:'missing'},{d:'Mié 4 Nov',s:'ok'},{d:'Jue 5 Nov',s:'ok'},{d:'Vie 6 Nov',s:'ok'},{d:'Sáb 7 Nov',s:'missing'}]},
+  {label:'Sem 9 Nov', sent:4,total:6, days:[
+    {d:'Lun 9 Nov',s:'ok'},{d:'Mar 10 Nov',s:'missing'},{d:'Mié 11 Nov',s:'ok'},{d:'Jue 12 Nov',s:'ok'},{d:'Vie 13 Nov',s:'ok'},{d:'Sáb 14 Nov',s:'missing'}]},
+  {label:'Sem 16 Nov', sent:3,total:5, days:[
+    {d:'Mar 17 Nov',s:'ok'},{d:'Mié 18 Nov',s:'ok'},{d:'Jue 19 Nov',s:'missing'},{d:'Vie 20 Nov',s:'ok'},{d:'Sáb 21 Nov',s:'missing'}]},
+  {label:'Sem 23 Nov', sent:3,total:6, days:[
+    {d:'Lun 23 Nov',s:'ok'},{d:'Mar 24 Nov',s:'ok'},{d:'Mié 25 Nov',s:'ok'},{d:'Jue 26 Nov',s:'missing'},{d:'Vie 27 Nov',s:'missing'},{d:'Sáb 28 Nov',s:'missing'}]},
+  {label:'Sem 30 Nov', sent:5,total:6, days:[
+    {d:'Lun 30 Nov',s:'ok'},{d:'Mar 1 Dic',s:'ok'},{d:'Mié 2 Dic',s:'ok'},{d:'Jue 3 Dic',s:'ok'},{d:'Vie 4 Dic',s:'ok'},{d:'Sáb 5 Dic',s:'missing'}]},
+  {label:'Sem 7 Dic', sent:1,total:5, days:[
+    {d:'Lun 7 Dic',s:'ok'},{d:'Mié 9 Dic',s:'missing'},{d:'Jue 10 Dic',s:'missing'},{d:'Vie 11 Dic',s:'missing'},{d:'Sáb 12 Dic',s:'missing'}]},
+  {label:'Sem 14 Dic', sent:5,total:6, days:[
+    {d:'Lun 14 Dic',s:'ok'},{d:'Mar 15 Dic',s:'ok'},{d:'Mié 16 Dic',s:'ok'},{d:'Jue 17 Dic',s:'ok'},{d:'Vie 18 Dic',s:'ok'},{d:'Sáb 19 Dic',s:'missing'}]},
+  {label:'Sem 21 Dic', sent:3,total:5, days:[
+    {d:'Lun 21 Dic',s:'ok'},{d:'Mar 22 Dic',s:'ok'},{d:'Mié 23 Dic',s:'ok'},{d:'Jue 24 Dic',s:'missing'},{d:'Sáb 26 Dic',s:'missing'}]},
+];
+
+const MISSING_DAYS = [
+  {d:'Sáb 5 Sep', dow:'Sábado',  mes:'Septiembre', wk:'Sem 31 Ago'},
+  {d:'Jue 10 Sep', dow:'Jueves',  mes:'Septiembre', wk:'Sem 7 Sep'},
+  {d:'Sáb 12 Sep', dow:'Sábado',  mes:'Septiembre', wk:'Sem 7 Sep'},
+  {d:'Jue 7 May', dow:'Jueves',  mes:'Mayo', wk:'4–9 May'},
+  {d:'Sáb 9 May', dow:'Sábado',  mes:'Mayo', wk:'4–9 May'},
+  {d:'Lun 11 May',dow:'Lunes',   mes:'Mayo', wk:'11–16 May'},
+  {d:'Jue 14 May',dow:'Jueves',  mes:'Mayo', wk:'11–16 May'},
+  {d:'Sáb 16 May',dow:'Sábado',  mes:'Mayo', wk:'11–16 May'},
+  {d:'Jue 21 May',dow:'Jueves',  mes:'Mayo', wk:'19–23 May'},
+  {d:'Sáb 23 May',dow:'Sábado',  mes:'Mayo', wk:'19–23 May'},
+  {d:'Lun 25 May',dow:'Lunes',   mes:'Mayo', wk:'25–30 May'},
+  {d:'Mar 26 May',dow:'Martes',  mes:'Mayo', wk:'25–30 May'},
+  {d:'Vie 29 May',dow:'Viernes', mes:'Mayo', wk:'25–30 May'},
+  {d:'Sáb 30 May',dow:'Sábado',  mes:'Mayo', wk:'25–30 May'},
+  {d:'Lun 1 Jun', dow:'Lunes',   mes:'Junio',wk:'1–6 Jun'},
+  {d:'Sáb 6 Jun', dow:'Sábado',  mes:'Junio',wk:'1–6 Jun'},
+  {d:'Mar 9 Jun', dow:'Martes',  mes:'Junio',wk:'9–13 Jun'},
+  {d:'Vie 12 Jun',dow:'Viernes', mes:'Junio',wk:'9–13 Jun'},
+  {d:'Sáb 13 Jun',dow:'Sábado',  mes:'Junio',wk:'9–13 Jun'},
+  {d:'Mar 16 Jun',dow:'Martes',  mes:'Junio',wk:'16–20 Jun'},
+  {d:'Sáb 20 Jun',dow:'Sábado',  mes:'Junio',wk:'16–20 Jun'},
+  {d:'Mié 24 Jun',dow:'Miércoles',mes:'Junio',wk:'22–27 Jun'},
+  {d:'Jue 25 Jun',dow:'Jueves',  mes:'Junio',wk:'22–27 Jun'},
+  {d:'Sáb 27 Jun',dow:'Sábado',  mes:'Junio',wk:'22–27 Jun'},
+  {d:'Lun 29 Jun',dow:'Lunes',   mes:'Junio',wk:'29 Jun–4 Jul'},
+  {d:'Jue 2 Jul', dow:'Jueves',  mes:'Julio', wk:'29 Jun–4 Jul'},
+  {d:'Sáb 4 Jul', dow:'Sábado',  mes:'Julio', wk:'29 Jun–4 Jul'},
+  {d:'Sáb 11 Jul',dow:'Sábado',  mes:'Julio', wk:'6–11 Jul'},
+  {d:'Lun 13 Jul',dow:'Lunes',   mes:'Julio', wk:'13–17 Jul'},
+  {d:'Mar 14 Jul',dow:'Martes',  mes:'Julio', wk:'13–18 Jul'},
+  {d:'Sáb 18 Jul',dow:'Sábado',  mes:'Julio', wk:'13–18 Jul'},
+  {d:'Lun 20 Jul',dow:'Lunes',   mes:'Julio', wk:'20–23 Jul'},
+  {d:'Mar 21 Jul',dow:'Martes',  mes:'Julio', wk:'20–23 Jul'},
+  {d:'Mié 22 Jul',dow:'Miércoles',mes:'Julio',wk:'20–25 Jul'},
+  {d:'Sáb 25 Jul',dow:'Sábado',  mes:'Julio', wk:'20–25 Jul'},
+  {d:'Mar 28 Jul',dow:'Martes',  mes:'Julio', wk:'27 Jul–1 Ago'},
+  {d:'Sáb 1 Ago', dow:'Sábado',  mes:'Agosto',wk:'27 Jul–1 Ago'},
+];
+
+// Lun=0 Mar=1 Mié=2 Jue=3 Vie=4 Sáb=5
+const DOW_STATS = [
+  {n:'Lunes',      total:29,sent:19},
+  {n:'Martes',     total:35,sent:26},
+  {n:'Miércoles',  total:35,sent:33},
+  {n:'Jueves',     total:33,sent:23},
+  {n:'Viernes',    total:32,sent:26},
+  {n:'Sábado',     total:32,sent:0},
+];
+
+let cCumBar=null, cRingMayo=null, cRingJunio=null, cRingJulio=null, cRingAgosto=null, cRingTotal=null;
+let cumBuilt=false;
+
+function buildCumplimiento(){
+  // Month rings — build only once (canvas gets destroyed otherwise)
+  if(!cumBuilt){
+    cumBuilt=true;
+    buildRings();
+  }
+
+  // Calendar
+  let calHTML='';
+  WEEKS.forEach(w=>{
+    const p=w.total>0?Math.round(w.sent/w.total*100):null;
+    const bc=p===null?'wb-pend':p>=80?'wb-ok':p>=50?'wb-warn':'wb-bad';
+    const bt=p===null?'⏳ Hoy – pendiente':p+'% enviado ('+w.sent+'/'+w.total+')';
+    const dH=w.days.map(d=>{
+      const ic=d.s==='ok'?'✅':d.s==='today'?'⏳':'❌';
+      const lb=d.s==='ok'?'Enviado':d.s==='today'?'Pendiente':'Sin envío';
+      return `<div class="day-chip ${d.s}"><span class="chip-icon">${ic}</span>${d.d}<span class="chip-lbl">${lb}</span></div>`;
+    }).join('');
+    calHTML+=`<div class="week-row">
+      <div class="week-hdr"><span class="week-hdr-lbl">${w.label}</span><span class="week-badge ${bc}">${bt}</span></div>
+      <div class="days-row">${dH}</div>
+    </div>`;
+  });
+  document.getElementById('cal-grid').innerHTML=calHTML;
+
+  // DOW boxes
+  document.getElementById('dow-analysis').innerHTML=DOW_STATS.map(d=>{
+    const p=Math.round(d.sent/d.total*100);
+    const miss=d.total-d.sent;
+    const col=p>=80?'#1a9e60':p>=50?'#d4820a':'#c0392b';
+    const rc=p>=80?'b-g':p>=50?'b-y':'b-r';
+    return `<div class="dow-box">
+      <div class="dow-n" style="color:${col}">${d.sent}<span style="font-size:13px;color:var(--text2)">/${d.total}</span></div>
+      <div class="dow-l">${d.n}</div>
+      <div class="dow-rate"><span class="bdg ${rc}">${p}% enviado</span></div>
+      <div class="streak-bar"><div class="streak-fill" style="width:${p}%;background:${col}"></div></div>
+      ${miss>0?`<div style="font-size:10px;color:#c0392b;margin-top:4px;font-weight:600;">${miss} día${miss>1?'s':''} perdido${miss>1?'s':''}</div>`:'<div style="font-size:10px;color:#1a9e60;margin-top:4px;font-weight:600;">✅ Perfecto</div>'}
+    </div>`;
+  }).join('');
+
+  // Stacked bar chart
+  const gc='rgba(0,0,0,0.04)',tc='#666';
+  if(cCumBar)cCumBar.destroy();
+  const wFilter=WEEKS.filter(w=>w.total>0);
+  cCumBar=new Chart(document.getElementById('chart-cum-bar'),{
+    type:'bar',
+    data:{labels:wFilter.map(w=>w.label),datasets:[
+      {label:'✅ Enviado',  data:wFilter.map(w=>w.sent),       backgroundColor:'#1a9e60',borderRadius:4,stack:'s'},
+      {label:'❌ Sin envío',data:wFilter.map(w=>w.total-w.sent),backgroundColor:'#c0392b',borderRadius:4,stack:'s'},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,layout:{padding:{top:8}},
+      plugins:{legend:{position:'bottom',labels:{font:{size:11},boxWidth:12}},datalabels:{display:false}},
+      scales:{x:{ticks:{color:tc,font:{size:10}},grid:{color:gc}},
+        y:{beginAtZero:true,max:7,ticks:{color:tc,stepSize:1},grid:{color:gc}}}}
+  });
+
+  // Impacto
+  const avg=90;
+  document.getElementById('impacto-grid').innerHTML=[
+    {l:'Días hábiles sin base', n:50, col:'#c0392b'},
+    {l:'Citas est. sin confirmar',n:'~4.500',col:'#d4820a'},
+    {l:'Pacientes no contactados',n:'~3.600',  col:'#6a3db8'},
+  ].map(x=>`<div class="br" style="padding:6px 0;border-bottom:1px solid var(--border);">
+    <div class="bl" style="width:180px;">${x.l}</div>
+    <div style="flex:1;font-size:20px;font-weight:900;color:${x.col};text-align:right;">${x.n}</div>
+  </div>`).join('');
+
+  // Table
+  // (tabla de días faltantes detallados — actualmente sin contenedor en el HTML; se omite)
+}
+
+function buildRings(){
+  const months=[
+    {id:'mayo', data:MONTHS_CUM.mayo, ringId:'ring-mayo', lblId:'ring-mayo-lbl', statsId:'stats-mayo'},
+    {id:'junio',data:MONTHS_CUM.junio,ringId:'ring-junio',lblId:'ring-junio-lbl',statsId:'stats-junio'},
+    {id:'julio', data:MONTHS_CUM.julio, ringId:'ring-julio', lblId:'ring-julio-lbl', statsId:'stats-julio'},
+    {id:'agosto',data:MONTHS_CUM.agosto,ringId:'ring-agosto',lblId:'ring-agosto-lbl',statsId:'stats-agosto'},
+    {id:'septiembre',data:MONTHS_CUM.septiembre,ringId:'ring-sep',lblId:'ring-sep-lbl',statsId:'stats-sep'},
+    {id:'octubre', data:MONTHS_CUM.octubre, ringId:'ring-oct', lblId:'ring-oct-lbl', statsId:'stats-oct'},
+    {id:'noviembre', data:MONTHS_CUM.noviembre, ringId:'ring-nov', lblId:'ring-nov-lbl', statsId:'stats-nov'},
+    {id:'diciembre', data:MONTHS_CUM.diciembre, ringId:'ring-dic', lblId:'ring-dic-lbl', statsId:'stats-dic'},
+    {id:'total', data:MONTHS_CUM.total, ringId:'ring-total', lblId:'ring-total-lbl', statsId:'stats-total'},
+  ];
+  months.forEach(m=>{
+    const d=m.data;
+    const pctEnv=Math.round(d.sent/d.habil*100);
+    const pctMiss=100-pctEnv;
+    const col=pctEnv>=80?'#1a9e60':pctEnv>=60?'#d4820a':'#c0392b';
+    new Chart(document.getElementById(m.ringId),{
+      type:'doughnut',
+      data:{labels:['Enviado','Sin envío'],
+        datasets:[{data:[d.sent,d.missing],
+          backgroundColor:[col,'#fee2e2'],borderWidth:2,borderColor:'#fff'}]},
+      options:{cutout:'68%',responsive:false,
+        plugins:{legend:{display:false},tooltip:{display:false},datalabels:{display:false}}}
+    });
+    document.getElementById(m.lblId).innerHTML=
+      `<span style="font-size:18px;color:${col}">${pctEnv}%</span><br><span style="font-size:9px;color:#666">enviado</span>`;
+    document.getElementById(m.statsId).innerHTML=[
+      {l:'Días hábiles',v:d.habil},
+      {l:'Con base ✅',  v:d.sent,   vc:'#1a9e60'},
+      {l:'Sin base ❌',  v:d.missing, vc:'#c0392b'},
+      {l:'Incumplim.',  v:pctMiss+'%',vc:pctMiss>=40?'#c0392b':'#d4820a'},
+    ].map(s=>`<div class="cm-stat"><span class="cm-stat-l">${s.l}</span><span class="cm-stat-v" style="${s.vc?'color:'+s.vc:''}">${s.v}</span></div>`).join('');
+  });
+}
+
+// ══ INIT ═════════════════════════════════════════════════════════
+onPeriodo();
+</script>
+</body>
+</html>
