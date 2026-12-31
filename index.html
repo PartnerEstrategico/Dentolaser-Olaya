@@ -493,19 +493,33 @@ const DATA = {
     doc:{js:0,nm:0,ar:0,at:0,atr:16,cs:0,dm:0,md:0,lv:0,nu:0,nmq:16,mc:0,ag:16,jj:15,lc:0,la:0},
     act:{'Primera Vez':63}
   },
+  '1230':{
+    label:'30 dic',total:119,answered:76,vm:12,na:25,busy:4,invalid:2,noring:0,
+    will:54,wont:5,ignored:17,
+    dur:[9,4,57,6],
+    doc:{js:12,nm:12,ar:12,at:12,atr:12,cs:8,dm:0,md:0,lv:7,nu:8,nmq:8,mc:0,ag:8,jj:8,lc:8,la:0,hf:4},
+    act:{'Primera Vez':119}
+  },
+  '1231':{
+    label:'31 dic',total:87,answered:45,vm:14,na:25,busy:1,invalid:2,noring:0,
+    will:30,wont:2,ignored:13,
+    dur:[5,3,33,4],
+    doc:{js:12,nm:0,ar:0,at:12,atr:12,cs:8,dm:0,md:0,lv:11,nu:12,nmq:0,mc:0,ag:0,jj:8,lc:12,la:0,hf:0},
+    act:{'Primera Vez':87}
+  },
 };
 
-const ALL_DAYS=['1201','1202','1203','1204','1205','1207','1209','1210','1211','1212','1214','1215','1216','1217','1218','1219','1221','1222','1223','1224','1226'];
-const DICIEMBRE_DAYS=['1201','1202','1203','1204','1205','1207','1209','1210','1211','1212','1214','1215','1216','1217','1218','1219','1221','1222','1223','1224','1226'];
+const ALL_DAYS=['1201','1202','1203','1204','1205','1207','1209','1210','1211','1212','1214','1215','1216','1217','1218','1219','1221','1222','1223','1224','1226','1230','1231'];
+const DICIEMBRE_DAYS=['1201','1202','1203','1204','1205','1207','1209','1210','1211','1212','1214','1215','1216','1217','1218','1219','1221','1222','1223','1224','1226','1230','1231'];
 // Cada mes: k=valor del selector, label=nombre, days=array de días
 const MONTH_DEFS=[
   {k:'diciembre',label:'Diciembre 2026',days:DICIEMBRE_DAYS},
 ];
 
 // Doctores: una clave por doctor (nunca "Otros"; todo doctor nuevo se agrega aquí con nombre real)
-const DOC_KEYS  =['js','nm','ar','at','atr','cs','dm','md','lv','nu','nmq','mc','ag','jj','lc','la'];
-const DOC_NAMES =['Jesús Suárez','Natalia Marín','Amalia Regino','Andrea Torres','Adriana Tribín','Claudia Santos','Daniela Manosalva','Miriam Donado','Laura Vargas','Nayibe Umaña','Nazly Mosquera','Mariette Ciceris','Adriana Guacaneme','Jair Jiménez','Liliana Cediel','Luz Argáez'];
-const DOC_COLORS=['#0c41ab','#e07b00','#1a9e60','#8b1fbc','#c0392b','#0891b2','#d97706','#be185d','#65a30d','#0369a1','#ca8a04','#4f46e5','#0f766e','#7c2d12','#9d174d','#166534'];
+const DOC_KEYS  =['js','nm','ar','at','atr','cs','dm','md','lv','nu','nmq','mc','ag','jj','lc','la','hf'];
+const DOC_NAMES =['Jesús Suárez','Natalia Marín','Amalia Regino','Andrea Torres','Adriana Tribín','Claudia Santos','Daniela Manosalva','Miriam Donado','Laura Vargas','Nayibe Umaña','Nazly Mosquera','Mariette Ciceris','Adriana Guacaneme','Jair Jiménez','Liliana Cediel','Luz Argáez','Hidamys Franco'];
+const DOC_COLORS=['#0c41ab','#e07b00','#1a9e60','#8b1fbc','#c0392b','#0891b2','#d97706','#be185d','#65a30d','#0369a1','#ca8a04','#4f46e5','#0f766e','#7c2d12','#9d174d','#166534','#a21caf'];
 
 // Actividades (las nuevas se agregan tal como vienen en el informe)
 const ACT_ORDER=['Primera Vez'];
@@ -819,16 +833,16 @@ function buildDoctores(){
 
 // ══ CUMPLIMIENTO ═════════════════════════════════════════════════
 // Días hábiles: lun–sáb, sin festivos Colombia. Olaya arranca el 1 dic 2026.
-const CUM_ASOF='26 DICIEMBRE 2026';
+const CUM_ASOF='31 DICIEMBRE 2026';
 const MONTHS_CUM = {
   diciembre: {
-    title:'Diciembre 2026', sub:'Mar 1 dic → hoy', head:'#0891b2',
-    label:'Diciembre 2026 (al 26 dic)', habil:21, sent:21, missing:0,
-    missing_days:[]
+    title:'Diciembre 2026', sub:'Mar 1 dic → Jue 31 dic', head:'#0891b2',
+    label:'Diciembre 2026 (cerrado)', habil:25, sent:23, missing:2,
+    missing_days:['Lun 28 Dic','Mar 29 Dic']
   },
   total: {
-    title:'Acumulado', sub:'1 dic → 26 dic 2026', head:'#7a4800',
-    label:'Acumulado', habil:21, sent:21, missing:0,
+    title:'Acumulado', sub:'1 dic → 31 dic 2026', head:'#7a4800',
+    label:'Acumulado', habil:25, sent:23, missing:2,
     missing_days:[]
   }
 };
@@ -842,14 +856,16 @@ const WEEKS = [
     {d:'Lun 14 Dic',s:'ok'},{d:'Mar 15 Dic',s:'ok'},{d:'Mié 16 Dic',s:'ok'},{d:'Jue 17 Dic',s:'ok'},{d:'Vie 18 Dic',s:'ok'},{d:'Sáb 19 Dic',s:'ok'}]},
   {label:'Sem 21 Dic', sent:5,total:5, days:[
     {d:'Lun 21 Dic',s:'ok'},{d:'Mar 22 Dic',s:'ok'},{d:'Mié 23 Dic',s:'ok'},{d:'Jue 24 Dic',s:'ok'},{d:'Sáb 26 Dic',s:'ok'}]},
+  {label:'Sem 28 Dic', sent:2,total:5, days:[
+    {d:'Lun 28 Dic',s:'missing'},{d:'Mar 29 Dic',s:'missing'},{d:'Mié 30 Dic',s:'ok'},{d:'Jue 31 Dic',s:'ok'},{d:'Sáb 2 Ene',s:'missing'}]},
 ];
 
 // total = días hábiles de ese día de semana transcurridos · sent = informes recibidos
 const DOW_STATS = [
-  {n:'Lunes',      total:3,sent:3},
-  {n:'Martes',     total:3,sent:3},
-  {n:'Miércoles',  total:4,sent:4},
-  {n:'Jueves',     total:4,sent:4},
+  {n:'Lunes',      total:4,sent:3},
+  {n:'Martes',     total:4,sent:3},
+  {n:'Miércoles',  total:5,sent:5},
+  {n:'Jueves',     total:5,sent:5},
   {n:'Viernes',    total:3,sent:3},
   {n:'Sábado',     total:4,sent:4},
 ];
